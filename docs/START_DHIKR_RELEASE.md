@@ -136,3 +136,19 @@ Production still loads from the CDNs, as before.
   account's reflections, by design, for this release.
 - `.release/*.tar.gz` (17 MB) are kept as baseline evidence. They can be removed
   once a preview confirms the new build path.
+
+## 6. Design pass (after the first production release)
+
+The first release put a green Start Dhikr card on top of the old navy homepage,
+which left two designs and two headlines. This pass:
+
+- One palette for the whole site (deep ink, emerald, muted gold), set in
+  `styles.css`, with the grid overlay removed. Signed-in pages pick it up with no
+  change to their text (still tested against production).
+- A new homepage (`src/landing.jsx` and `landing.css`, mirrored in the static
+  pre-render) with one hero, three steps, one optional-account section and an
+  honest platforms line.
+- Removed the "human-recorded recitation" claim from the homepage, meta tags and
+  manifest. The clips are unverified (see `CONTENT_REVIEW.md`).
+- Fixed two bugs that were already live: the signed-in tab bar overflowed on
+  phones, and the menu button covered Preferences.

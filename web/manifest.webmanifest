@@ -1,14 +1,14 @@
 {
   "name": "The Dhikr Challenge",
   "short_name": "Dhikr",
-  "description": "A private, source-aware daily dhikr practice with human-recorded Arabic recitation, reflections, and circles.",
+  "description": "Begin dhikr in one tap: Arabic first, meaning and source one tap away. Private, no account needed.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#081426",
-  "theme_color": "#081426",
+  "background_color": "#0b1613",
+  "theme_color": "#0b1613",
   "categories": ["lifestyle", "education"],
   "icons": [
     {

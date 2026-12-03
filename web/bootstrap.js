@@ -1,6 +1,6 @@
 (async function bootstrap(){
   const isDesktop=Boolean(window.__TAURI_INTERNALS__);
-  const status=()=>document.querySelector(".sd-entry-status");
+  const status=()=>document.querySelector(".lp-status");
   const loadScript=src=>new Promise((resolve,reject)=>{
     const script=document.createElement("script");
     script.src=src;

@@ -1,78 +1,80 @@
+// Public homepage. The header and hero mirror the static pre-render in
+// index.html (same classes in landing.css), so nothing jumps when React loads.
 function LandingPage({ onAuthChange, accountsUnavailable }) {
-  const platforms = PLATFORMS_DATA.flatMap(section => section.items);
-
   return (
-    <div style={{ height: "100%", overflowY: "auto", padding: "0 20px 80px", maxWidth: 600, margin: "0 auto", position: "relative" }}>
-      <div style={{ position: "absolute", top: "-10%", left: "50%", transform: "translateX(-50%)", width: "120%", height: 400, background: "radial-gradient(ellipse,rgba(217,174,88,0.06),transparent 60%)", pointerEvents: "none", zIndex: 0 }} />
-      
-      <header className="anim-up" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "24px 0 40px", position: "relative", zIndex: 1 }}>
-        <div style={{ fontFamily: "var(--arabic)", fontSize: 16, color: "var(--amber)", direction: "rtl" }}>بِسْمِ ٱللَّهِ</div>
-        {!accountsUnavailable && <button onClick={() => onAuthChange("signin")} style={{ background: "transparent", border: "1px solid var(--border2)", borderRadius: 10, padding: "8px 14px", color: "var(--text)", fontSize: 12, fontWeight: 600, minHeight: 44 }}>Sign in</button>}
-      </header>
+    <div className="lp">
+      <div className="lp-wrap">
+        <header className="lp-header">
+          <a className="lp-brand" href="/">
+            <span className="lp-brand-name">The Dhikr Challenge</span>
+            <span className="lp-bismillah" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ</span>
+          </a>
+          {!accountsUnavailable && <button className="lp-ghost" type="button" onClick={() => onAuthChange("signin")}>Sign in</button>}
+        </header>
 
-      <h1 className="anim-up" style={{ fontFamily: "var(--serif)", fontSize: 34, fontWeight: 400, letterSpacing: "-0.02em", margin: "0 0 20px", lineHeight: 1.15, textAlign: "center", position: "relative", zIndex: 1 }}>A quiet return to remembrance.</h1>
-      <section className="sd-entry" aria-labelledby="sd-entry-heading">
-        <h2 id="sd-entry-heading" className="sd-entry-ar" lang="ar" dir="rtl">سُبْحَانَ ٱللَّهِ</h2>
-        <p className="sd-entry-meaning">Glory be to Allah</p>
-        <a className="sd-entry-btn" href="/practice" data-start-dhikr="">Start Dhikr</a>
-        <p className="sd-entry-note">No account or sign-in. Your count stays on this device.</p>
-      </section>
-      {accountsUnavailable && <p className="sd-accounts-note" role="status">Accounts, the 30-day journey and Circles can’t be reached right now. Start Dhikr works fully on this device.</p>}
-
-      <div className="anim-up d1" style={{ textAlign: "center", marginBottom: 48, position: "relative", zIndex: 1 }}>
-        <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
-          <div style={{ width: 64, height: 64, borderRadius: "50%", background: "var(--surface)", border: "1px solid var(--amber-mid)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--amber2)", fontSize: 24 }}>✦</div>
-        </div>
-        <h2 style={{ fontFamily: "var(--serif)", fontSize: 30, fontWeight: 400, letterSpacing: "-0.02em", margin: "0 0 16px", lineHeight: 1.1 }}>Keep a 30-day journey,<br />if you’d like one.</h2>
-        <p style={{ fontSize: 15, color: "var(--text2)", lineHeight: 1.6, maxWidth: 420, margin: "0 auto 28px" }}>
-          An optional free account adds the daily journey, private reflections across devices, and invite-only Circles. No streaks, no leaderboards, no pressure.
-        </p>
-        <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-          {!accountsUnavailable && <button onClick={() => onAuthChange("signup")} style={{ padding: "14px 24px", borderRadius: 12, border: "1px solid var(--amber-mid)", background: "transparent", color: "var(--text)", fontSize: 14, fontWeight: 600, minWidth: 160 }}>Create account</button>}
-          <a href="/platforms" style={{ padding: "14px 24px", borderRadius: 12, border: "1px solid var(--border2)", background: "var(--surface)", color: "var(--text)", fontSize: 14, fontWeight: 600, minWidth: 160, textDecoration: "none" }}>See platforms</a>
-        </div>
-      </div>
-
-      <div className="anim-up d2" style={{ display: "grid", gap: 16, marginBottom: 48, position: "relative", zIndex: 1 }}>
-        <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 16, padding: 24 }}>
-          <div style={{ width: 32, height: 32, borderRadius: 8, background: "var(--green-dim)", color: "var(--green2)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16, fontSize: 16 }}>◎</div>
-          <h3 style={{ fontSize: 16, fontWeight: 500, marginBottom: 8, color: "var(--text)" }}>Human-recorded recitation</h3>
-          <p style={{ fontSize: 14, color: "var(--text3)", lineHeight: 1.6 }}>Learn the pronunciations with clear, human-recorded Arabic audio. Choose to listen to just the Arabic, or include the English meaning.</p>
-        </div>
-        
-        <div style={{ background: "linear-gradient(135deg,var(--surface),var(--bg2))", border: "1px solid var(--border)", borderRadius: 16, padding: 24 }}>
-          <div style={{ width: 32, height: 32, borderRadius: 8, background: "var(--amber-dim)", color: "var(--amber2)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16, fontSize: 16 }}>§</div>
-          <h3 style={{ fontSize: 16, fontWeight: 500, marginBottom: 8, color: "var(--text)" }}>Source-aware learning</h3>
-          <p style={{ fontSize: 14, color: "var(--text3)", lineHeight: 1.6 }}>Every dhikr and hadith includes its reference (Bukhari, Muslim, Tirmidhi). We encourage learning from qualified scholars for personal rulings.</p>
-        </div>
-        
-        <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 16, padding: 24 }}>
-          <div style={{ width: 32, height: 32, borderRadius: 8, background: "rgba(184,204,230,0.1)", color: "var(--text2)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16, fontSize: 16 }}>⚬</div>
-          <h3 style={{ fontSize: 16, fontWeight: 500, marginBottom: 8, color: "var(--text)" }}>Private reflections & circles</h3>
-          <p style={{ fontSize: 14, color: "var(--text3)", lineHeight: 1.6 }}>Keep a private journal of your daily return. Invite friends or family to a circle for gentle encouragement without sharing counts or streaks.</p>
-        </div>
-      </div>
-
-      <div className="anim-up d3" style={{ background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: 16, padding: 24, marginBottom: 48, textAlign: "center", position: "relative", zIndex: 1 }}>
-        <h3 style={{ fontSize: 16, fontWeight: 500, marginBottom: 16, color: "var(--text)" }}>Available Platforms</h3>
-        <div className="landing-platform-list">
-          {platforms.map(platform => (
-            <div className={`landing-platform-item ${platform.available ? "available" : ""}`} key={platform.id}>
-              <strong>{platform.name}</strong>
-              <span>{platform.status}</span>
+        <main>
+          <section className="lp-hero" aria-labelledby="lp-title">
+            <div>
+              <p className="lp-eyebrow">Remembrance, one tap away</p>
+              <h1 className="lp-title" id="lp-title">A quiet return to remembrance.</h1>
+              <p className="lp-lede">Begin dhikr straight away. Arabic first, with its meaning and source one tap away. No account, no streaks, nothing uploaded.</p>
+              <div className="lp-actions">
+                <a className="lp-primary" href="/practice" data-start-dhikr="">Start Dhikr</a>
+                {!accountsUnavailable && <button className="lp-textlink" type="button" onClick={() => onAuthChange("signin")}>Continue your journey</button>}
+              </div>
+              <p className="lp-reassure">Your count stays on this device.</p>
+              {accountsUnavailable && <p className="lp-note" role="status">Accounts, the 30-day journey and Circles can’t be reached right now. Start Dhikr works fully on this device.</p>}
             </div>
-          ))}
-        </div>
-        <a href="/platforms" style={{ display: "inline-block", background: "transparent", border: "1px solid var(--border2)", borderRadius: 8, padding: "8px 12px", color: "var(--text2)", fontSize: 12, textDecoration: "none" }}>View platform details</a>
-      </div>
+            <div className="lp-card" aria-hidden="true">
+              <p className="lp-card-label">Today’s first dhikr</p>
+              <p className="lp-card-ar" lang="ar" dir="rtl">سُبْحَانَ ٱللَّهِ</p>
+              <p className="lp-card-tr">SubhanAllah</p>
+              <p className="lp-card-mean">Glory be to Allah</p>
+              <div className="lp-card-ring"><div><strong>0</strong><span>of 33</span></div></div>
+              <p className="lp-card-src">33 after each prayer · Sahih Muslim 597</p>
+            </div>
+          </section>
 
-      <footer className="anim-up d4" style={{ textAlign: "center", borderTop: "1px solid var(--border)", paddingTop: 32, paddingBottom: 16, position: "relative", zIndex: 1 }}>
-        <h2 style={{ fontFamily: "var(--serif)", fontSize: 28, marginBottom: 20, color: "var(--text)" }}>Begin wherever you are.</h2>
-        <a href="/practice" data-start-dhikr="" style={{ display: "inline-block", padding: "14px 32px", borderRadius: 12, background: "#1f7a5c", color: "#fff", fontSize: 15, fontWeight: 600, marginBottom: 24, textDecoration: "none" }}>Start Dhikr</a>
-        <div style={{ fontSize: 11, color: "var(--text3)", lineHeight: 1.6, maxWidth: 300, margin: "0 auto" }}>
-          Start Dhikr keeps your count on this device. With an account, your journey, reflections and circle participation stay private to that account.
-        </div>
-      </footer>
+          <section className="lp-section" aria-labelledby="lp-how">
+            <h2 className="lp-h2" id="lp-how">Built around understanding</h2>
+            <p className="lp-sub">A counter alone is easy. The point is to know what you are saying, and to come back.</p>
+            <ol className="lp-steps">
+              <li><h3>Say it</h3><p>Arabic first, at a size you can read, with transliteration and meaning when you want them. A large counter for one hand, with undo.</p></li>
+              <li><h3>Understand it</h3><p>When you finish, see what you said word by word, why it is said, and the narration it comes from.</p></li>
+              <li><h3>Return any day</h3><p>No streaks to keep, nothing to catch up on, no scores. Your count waits for you on this device.</p></li>
+            </ol>
+          </section>
+
+          <section className="lp-section lp-account" aria-labelledby="lp-account">
+            <div>
+              <h2 className="lp-h2" id="lp-account">Want a longer path?</h2>
+              <p className="lp-sub">An optional free account adds a 30-day journey. Start Dhikr never needs one.</p>
+            </div>
+            <div>
+              <ul className="lp-list">
+                <li><strong>A daily journey</strong> that keeps your place across devices.</li>
+                <li><strong>Private reflections</strong>, kept to your account.</li>
+                <li><strong>Invite-only Circles</strong> for family and friends. Members see only whether someone took part that day, never counts.</li>
+              </ul>
+              {accountsUnavailable
+                ? <p className="lp-note">Accounts are unavailable right now. Please try again later.</p>
+                : <button className="lp-outline" type="button" onClick={() => onAuthChange("signup")}>Create a free account</button>}
+            </div>
+          </section>
+
+          <section className="lp-section" aria-label="Where it works">
+            <div className="lp-platforms">
+              <p>Works in your browser on iPhone, Android, tablets and desktop. Add it to your home screen from your browser’s menu. Native apps are in progress.</p>
+              <a className="lp-ghost" href="/platforms">Platform details</a>
+            </div>
+          </section>
+        </main>
+
+        <footer className="lp-footer">
+          <p>Sources link to the full narrations on sunnah.com. For personal rulings, please ask a qualified scholar.</p>
+          <p>Start Dhikr keeps your count on this device. With an account, your journey, reflections and circle participation stay private to that account.</p>
+        </footer>
+      </div>
     </div>
   );
 }

@@ -296,7 +296,7 @@ const completedReleases=practiceDhikr.filter(d=>completedDhikr.includes(d.id)).l
 const journeyProgress=completedReleases/practiceDhikr.length;
 return(
 <div style={{height:"100%",overflowY:"auto",padding:"16px 16px 100px"}}>
-<div className="anim-up" style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:24}}>
+<div className="anim-up" style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,marginBottom:24,paddingRight:56}}>
 <div>
 <div style={{fontFamily:"var(--arabic)",fontSize:14,color:"var(--amber)",marginBottom:2,direction:"rtl"}}>بِسْمِ ٱللَّهِ</div>
 <div style={{fontFamily:"var(--serif)",fontSize:22,fontWeight:400,letterSpacing:"-0.02em"}}>The Dhikr Challenge</div>
@@ -824,7 +824,7 @@ return(
   <button className="menu-link menu-secondary menu-signout" type="button" onClick={()=>{setMenuOpen(false);onLogout();}}><span>Sign out</span><small>Leave this account</small></button>
  </aside>
 </>}
-<div style={{position:"fixed",top:"20%",left:"50%",transform:"translateX(-50%)",width:560,height:380,borderRadius:"50%",background:"radial-gradient(ellipse,rgba(97,212,161,0.05),transparent 70%)",pointerEvents:"none",zIndex:0}}/>
+<div style={{position:"fixed",top:"20%",left:"50%",transform:"translateX(-50%)",width:560,height:380,borderRadius:"50%",background:"radial-gradient(ellipse,rgba(63,174,134,0.05),transparent 70%)",pointerEvents:"none",zIndex:0}}/>
 {loadingProgress&&<div style={{position:"absolute",top:12,left:"50%",transform:"translateX(-50%)",zIndex:100,background:"var(--surface)",border:"1px solid var(--border2)",borderRadius:20,padding:"7px 14px",fontSize:11,color:"var(--text2)"}}>Syncing your journey…</div>}
 {progressError&&<button onClick={()=>setProgressError("")} style={{position:"absolute",top:12,left:16,right:16,zIndex:100,background:"var(--rose-dim)",border:"1px solid rgba(196,122,122,.25)",borderRadius:10,padding:"9px 12px",fontSize:11,color:"var(--rose)"}}>{progressError} · Dismiss</button>}
 <div style={{flex:1,overflow:"hidden",position:"relative",zIndex:1}}>
@@ -839,7 +839,7 @@ return(
 <DhikrDetail/>
 {showSettings&&<SettingsPanel/>}
  {pendingReflection&&<div className="settings-overlay" onClick={()=>setPendingReflection(null)}><section className="settings-panel reflection-panel" onClick={event=>event.stopPropagation()}><div className="eyebrow">Practice complete</div><h2>Carry one thing forward.</h2><p className="panel-copy">This reflection is private to your account. The note is optional.</p><div className="mood-grid">{[["peaceful","Peaceful"],["reflective","Reflective"],["grateful","Grateful"],["focused","Focused"],["heavy","Heavy"]].map(([value,label])=><button className={reflectionMood===value?"active":""} key={value} onClick={()=>setReflectionMood(value)}>{label}</button>)}</div><label className="field-label">Private note <small>(optional)</small><textarea maxLength="500" value={reflectionNote} onChange={event=>setReflectionNote(event.target.value)} placeholder="One line to remember from this practice…"/></label><div className="panel-actions"><button className="quiet-button" onClick={()=>setPendingReflection(null)}>Not now</button><button className="primary-button" onClick={saveReflection} disabled={reflectionBusy}>{reflectionBusy?"Saving…":"Save reflection"}</button></div></section></div>}
-<nav style={{display:"flex",justifyContent:"center",gap:4,padding:"8px 0 env(safe-area-inset-bottom,8px)",background:"rgba(9,17,31,0.95)",backdropFilter:"blur(20px)",borderTop:"1px solid var(--border2)",position:"relative",zIndex:50}}>
+<nav style={{display:"flex",justifyContent:"center",gap:4,padding:"8px 0 env(safe-area-inset-bottom,8px)",background:"rgba(11,22,19,0.95)",backdropFilter:"blur(20px)",borderTop:"1px solid var(--border2)",position:"relative",zIndex:50}}>
 {[
 {k:"home",icon:"01",label:"Today"},
 {k:"circles",icon:"02",label:"Circles"},
@@ -847,8 +847,8 @@ return(
 {k:"learn",icon:"04",label:"Library"},
 {k:"ask",icon:"05",label:"Ask"},
 ].map(n=>(
-<button key={n.k} onClick={()=>setPage(n.k)} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:2,background:"none",border:"none",padding:"6px 20px",borderRadius:8,
-color:page===n.k?"var(--green2)":"var(--text3)",fontFamily:"var(--font)",fontSize:10,fontWeight:page===n.k?600:400,transition:"color 0.2s",minWidth:88}}>
+<button key={n.k} onClick={()=>setPage(n.k)} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:2,background:"none",border:"none",padding:"6px 4px",borderRadius:8,
+color:page===n.k?"var(--green2)":"var(--text3)",fontFamily:"var(--font)",fontSize:10,fontWeight:page===n.k?600:400,transition:"color 0.2s",flex:"1 1 0",minWidth:0,maxWidth:120,minHeight:48}}>
 <span style={{fontSize:20,filter:page===n.k?"drop-shadow(0 0 6px var(--green-glow))":"none"}}>{n.icon}</span>
 {n.label}
 </button>
