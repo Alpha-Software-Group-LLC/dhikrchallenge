@@ -357,6 +357,7 @@ let config;
 try{config=await response.json();}
 catch(error){throw new Error("Authentication configuration is unavailable in this environment.");}
 if(!response.ok)throw new Error(config.error||"Authentication is unavailable.");
+if(!window.supabase||typeof window.supabase.createClient!=="function")throw new Error("Account services could not be reached.");
 supabaseClient=window.supabase.createClient(config.url,config.publishableKey,{
 auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
 });

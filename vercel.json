@@ -5,6 +5,10 @@
     {
       "source": "/platforms",
       "destination": "/"
+    },
+    {
+      "source": "/practice",
+      "destination": "/"
     }
   ]
 }

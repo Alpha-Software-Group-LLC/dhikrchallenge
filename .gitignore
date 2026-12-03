@@ -1,3 +1,5 @@
 .replit
 dist/
 screenshots/
+tests/.vendor/
+test-results/

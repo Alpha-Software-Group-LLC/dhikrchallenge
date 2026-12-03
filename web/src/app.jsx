@@ -809,6 +809,7 @@ return(
    <button className="menu-close" type="button" aria-label="Close menu" onClick={()=>setMenuOpen(false)}>×</button>
   </div>
   <div className="menu-links">
+   <button className="menu-link" type="button" data-start-dhikr="" onClick={()=>setMenuOpen(false)}><span>Start Dhikr</span><small>Count privately on this device</small></button>
    {[
     {k:"home",label:"Today",note:"Your daily practice"},
     {k:"circles",label:"Circles",note:"Practice with your people"},
@@ -856,9 +857,13 @@ color:page===n.k?"var(--green2)":"var(--text3)",fontFamily:"var(--font)",fontSiz
 </div>
 );
 }
+// A stored Supabase session means this device is probably signed in: wait for
+// it instead of flashing the public homepage. Otherwise render the homepage
+// (and its Start Dhikr entry) immediately, before the cloud answers.
+const hasStoredSession=()=>{try{return Object.keys(window.localStorage).some(key=>/^sb-.*-auth-token$/.test(key));}catch(error){return false;}};
 function Root(){
 const[user,setUser]=useState(null);
-const[loading,setLoading]=useState(true);
+const[loading,setLoading]=useState(hasStoredSession);
 const[startupError,setStartupError]=useState("");
 const[publicMode,setPublicMode]=useState("landing"); // "landing", "signin", "signup"
 
@@ -875,6 +880,11 @@ setUser(session?.user||null);
 .finally(()=>setLoading(false));
 return()=>subscription?.unsubscribe();
 },[]);
+useEffect(()=>{
+const openJourney=()=>{if(!user&&!startupError)setPublicMode("signup");};
+window.addEventListener("dhikr-practice:journey",openJourney);
+return()=>window.removeEventListener("dhikr-practice:journey",openJourney);
+},[user,startupError]);
 const logout=async()=>{
 const client=await getSupabase();
 await client.auth.signOut();
@@ -883,10 +893,9 @@ setPublicMode("landing");
 };
 if(window.location.pathname==="/platforms")return <div className="public-platform-shell"><a className="public-platform-brand" href="/">The Dhikr Challenge <span>Open practice</span></a><PlatformsPage/></div>;
 if(loading)return <div style={{height:"100%",display:"grid",placeItems:"center",color:"var(--text2)"}}>Preparing your journey…</div>;
-if(startupError)return <div style={{height:"100%",display:"grid",placeItems:"center",padding:24,textAlign:"center",color:"var(--rose)"}}>{startupError}</div>;
 if(!user) {
-  if (publicMode === "landing") {
-    return <LandingPage onAuthChange={setPublicMode} />;
+  if (publicMode === "landing"||startupError) {
+    return <LandingPage onAuthChange={setPublicMode} accountsUnavailable={startupError} />;
   }
   return <LoginScreen onAuth={setUser} initialMode={publicMode} onBack={() => setPublicMode("landing")} />;
 }

@@ -35,13 +35,26 @@
     <link rel="icon" href="/icons/icon-192.png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/practice/practice.css" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="sd-preboot">
+        <h1>A quiet return to remembrance.</h1>
+        <section class="sd-entry" aria-labelledby="sd-entry-heading">
+          <h2 id="sd-entry-heading" class="sd-entry-ar" lang="ar" dir="rtl">سُبْحَانَ ٱللَّهِ</h2>
+          <p class="sd-entry-meaning">Glory be to Allah</p>
+          <a class="sd-entry-btn" href="/practice" data-start-dhikr>Start Dhikr</a>
+          <p class="sd-entry-note">No account or sign-in. Your count stays on this device.</p>
+          <p class="sd-entry-status" role="status">Loading the rest of the app…</p>
+        </section>
+      </div>
+    </div>
     <noscript>
-      The Dhikr Challenge needs JavaScript enabled to securely sync your
-      practice.
+      Start Dhikr and the rest of The Dhikr Challenge need JavaScript.
     </noscript>
+    <script src="/practice/content.js"></script>
+    <script src="/practice/practice.js"></script>
     <script src="/bootstrap.js"></script>
   </body>
 </html>

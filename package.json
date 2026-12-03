@@ -5,6 +5,6 @@
     "build": "node build.js",
     "verify:baseline": "node build.js dist && node scripts/compare-artifact.js dist --expect-identical",
     "compare:artifact": "node scripts/compare-artifact.js dist",
-    "test": "node build.js dist && node --test --test-concurrency=1 tests/"
+    "test": "node build.js dist && ./scripts/fetch-test-vendor.sh && node --test --test-concurrency=1 tests/*.test.js"
   }
 }

@@ -1,0 +1,39 @@
+// The built artifact: what changed against production, and that it is served
+// correctly from its entry point.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+const { execFileSync } = require("child_process");
+const { startServer, ROOT, DIST } = require("./helpers");
+
+test("dist differs from the production artifact only in the intended files", () => {
+  const report = JSON.parse(execFileSync("node", [path.join(ROOT, "scripts/compare-artifact.js"), DIST]).toString());
+  assert.deepEqual(report.removed, []);
+  assert.deepEqual(report.added, ["practice/content.js", "practice/practice.css", "practice/practice.js"]);
+  assert.deepEqual(report.changed, ["bootstrap.js", "index.html", "service-worker.js", "src/app.jsx", "src/components.jsx", "src/landing.jsx"]);
+});
+
+test("release.json records the revision and a hash for every shipped file", () => {
+  const release = JSON.parse(fs.readFileSync(path.join(DIST, "release.json"), "utf8"));
+  assert.match(release.revision, /^([0-9a-f]{40}(\+uncommitted)?|unknown)$/);
+  assert.ok(release.files["index.html"] && release.files["practice/practice.js"]);
+});
+
+test("the entry point serves Start Dhikr markup and its scripts", async () => {
+  const { server, origin } = await startServer();
+  try {
+    for (const route of ["/", "/practice", "/platforms"]) {
+      const html = await (await fetch(origin + route)).text();
+      assert.match(html, /data-start-dhikr/, route);
+      assert.match(html, /src="\/practice\/practice\.js"/, route);
+    }
+    for (const asset of ["/practice/practice.js", "/practice/content.js", "/practice/practice.css", "/service-worker.js"]) {
+      assert.equal((await fetch(origin + asset)).status, 200, asset);
+    }
+    const sw = await (await fetch(origin + "/service-worker.js")).text();
+    for (const asset of ["/practice/practice.js", "/practice/content.js", "/practice/practice.css"]) assert.ok(sw.includes(`"${asset}"`), `service worker caches ${asset}`);
+  } finally {
+    server.close();
+  }
+});
