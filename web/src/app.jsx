@@ -134,6 +134,15 @@ const[reflectionNote,setReflectionNote]=useState("");
 const[reflectionBusy,setReflectionBusy]=useState(false);
 const userName=(user.user_metadata?.display_name||user.email?.split("@")[0]||"Friend").split(" ")[0];
 useEffect(()=>{
+  const handlePopState=()=>{
+    if(window.location.pathname==="/platforms")setPage("platforms");
+    else setPage("home");
+  };
+  window.addEventListener("popstate",handlePopState);
+  if(window.location.pathname==="/platforms")setPage("platforms");
+  return ()=>window.removeEventListener("popstate",handlePopState);
+},[]);
+useEffect(()=>{
 let active=true;
  Promise.allSettled([
 loadUserData(),
@@ -171,7 +180,15 @@ const refreshExperience=async(clientArg)=>{
  return next||{};
 };
 const savedKeys=new Set((experience.savedItems||[]).map(item=>`${item.itemType||item.item_type||item.type}:${item.itemId||item.item_id||item.id}`));
-const navigateTo=nextPage=>{setPage(nextPage);setMenuOpen(false);};
+const navigateTo=nextPage=>{
+  setPage(nextPage);
+  setMenuOpen(false);
+  if(nextPage==="platforms"){
+    window.history.pushState({},"","/platforms");
+  }else if(page==="platforms"){
+    window.history.pushState({},"","/");
+  }
+};
 const toggleSavedItem=async(type,id)=>{
  try{
   const client=await getSupabase();
@@ -798,6 +815,7 @@ return(
     {k:"progress",label:"Journey",note:"A quiet record of returning"},
     {k:"learn",label:"Library",note:"Sources and study"},
     {k:"ask",label:"Ask",note:"Search the curated library"},
+    {k:"platforms",label:"Platforms & Apps",note:"Install and sync devices"},
    ].map(item=><button key={item.k} className={`menu-link ${page===item.k?"active":""}`} type="button" onClick={()=>navigateTo(item.k)}><span>{item.label}</span><small>{item.note}</small></button>)}
   </div>
   <div className="menu-divider"/>
@@ -814,6 +832,7 @@ return(
 {page==="progress"&&<ProgressPage/>}
 {page==="learn"&&<LearnPage/>}
 {page==="ask"&&<AskPage/>}
+{page==="platforms"&&<PlatformsPage/>}
 </div>
 {activeTasbih&&<TasbihCounter dhikr={activeTasbih} onComplete={completeDhikr} onClose={()=>setActiveTasbih(null)}/>}
 <DhikrDetail/>
@@ -841,6 +860,8 @@ function Root(){
 const[user,setUser]=useState(null);
 const[loading,setLoading]=useState(true);
 const[startupError,setStartupError]=useState("");
+const[publicMode,setPublicMode]=useState("landing"); // "landing", "signin", "signup"
+
 useEffect(()=>{
 let subscription;
 getSupabase().then(async client=>{
@@ -858,10 +879,17 @@ const logout=async()=>{
 const client=await getSupabase();
 await client.auth.signOut();
 setUser(null);
+setPublicMode("landing");
 };
+if(window.location.pathname==="/platforms")return <div className="public-platform-shell"><a className="public-platform-brand" href="/">The Dhikr Challenge <span>Open practice</span></a><PlatformsPage/></div>;
 if(loading)return <div style={{height:"100%",display:"grid",placeItems:"center",color:"var(--text2)"}}>Preparing your journey…</div>;
 if(startupError)return <div style={{height:"100%",display:"grid",placeItems:"center",padding:24,textAlign:"center",color:"var(--rose)"}}>{startupError}</div>;
-if(!user)return <LoginScreen onAuth={setUser}/>;
+if(!user) {
+  if (publicMode === "landing") {
+    return <LandingPage onAuthChange={setPublicMode} />;
+  }
+  return <LoginScreen onAuth={setUser} initialMode={publicMode} onBack={() => setPublicMode("landing")} />;
+}
 return <App key={user.id} user={user} onLogout={logout}/>;
 }
 ReactDOM.createRoot(document.getElementById('root')).render(<Root/>);

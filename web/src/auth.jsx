@@ -1,5 +1,5 @@
-function LoginScreen({onAuth}){
-const[mode,setMode]=useState("signin");
+function LoginScreen({onAuth, initialMode="signin", onBack}){
+const[mode,setMode]=useState(initialMode);
 const[name,setName]=useState("");
 const[email,setEmail]=useState("");
 const[pass,setPass]=useState("");
@@ -59,6 +59,9 @@ return(
 <div style={{height:"100%",overflowY:"auto",display:"flex",flexDirection:"column",justifyContent:"center",alignItems:"center",padding:"32px 24px",maxWidth:480,margin:"0 auto",position:"relative",zIndex:1}}>
 <div style={{position:"fixed",top:"12%",left:"50%",transform:"translateX(-50%)",width:360,height:300,borderRadius:"50%",background:"radial-gradient(ellipse,rgba(200,168,75,0.06),transparent 70%)",pointerEvents:"none",zIndex:0}}/>
 <div className="anim-up" style={{textAlign:"center",marginBottom:28,position:"relative",zIndex:1}}>
+{onBack&&(
+<button onClick={onBack} style={{position:"absolute",left:0,top:0,background:"transparent",border:"none",color:"var(--text2)",fontSize:13,padding:"8px 0"}}>← Back</button>
+)}
 <div style={{display:"flex",justifyContent:"center",marginBottom:14}}>
 <IslamicStar size={92} progress={1} color="var(--amber)">
 <span style={{fontSize:20}}>✦</span>

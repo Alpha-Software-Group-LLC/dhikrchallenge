@@ -351,7 +351,8 @@ const dateNDaysAgo=(n)=>{const d=new Date();d.setDate(d.getDate()-n);return d.to
 let supabaseClient=null;
 async function getSupabase(){
 if(supabaseClient)return supabaseClient;
-const response=await fetch("/api/config");
+const desktopOrigin=window.__TAURI_INTERNALS__?"https://dhikrchallenge.com":"";
+const response=await fetch(`${desktopOrigin}/api/config`);
 let config;
 try{config=await response.json();}
 catch(error){throw new Error("Authentication configuration is unavailable in this environment.");}

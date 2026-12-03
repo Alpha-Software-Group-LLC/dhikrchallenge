@@ -1,0 +1,39 @@
+{
+  "name": "The Dhikr Challenge",
+  "short_name": "Dhikr",
+  "description": "A private, source-aware daily dhikr practice with human-recorded Arabic recitation, reflections, and circles.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#081426",
+  "theme_color": "#081426",
+  "categories": ["lifestyle", "education"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Today’s practice",
+      "short_name": "Today",
+      "url": "/"
+    },
+    {
+      "name": "Platforms & Apps",
+      "short_name": "Platforms",
+      "url": "/platforms"
+    }
+  ]
+}

@@ -2,6 +2,9 @@
   "name": "dhikrchallenge",
   "private": true,
   "scripts": {
-    "build": "node build.js"
+    "build": "node build.js",
+    "verify:baseline": "node build.js dist && node scripts/compare-artifact.js dist --expect-identical",
+    "compare:artifact": "node scripts/compare-artifact.js dist",
+    "test": "node build.js dist && node --test --test-concurrency=1 tests/"
   }
 }
