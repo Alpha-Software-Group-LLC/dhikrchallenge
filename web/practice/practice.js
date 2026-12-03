@@ -95,16 +95,32 @@
     if (attrs) Object.keys(attrs).forEach(function (key) {
       var value = attrs[key];
       if (value === null || value === undefined || value === false) return;
-      if (key === "text") el.textContent = value;
+      if (key === "text") appendText(el, value);
       else if (key === "class") el.className = value;
       else if (key.slice(0, 2) === "on") el.addEventListener(key.slice(2), value);
       else el.setAttribute(key, value === true ? "" : value);
     });
     (children || []).forEach(function (child) {
       if (child === null || child === undefined || child === false) return;
-      el.appendChild(typeof child === "string" ? document.createTextNode(child) : child);
+      if (typeof child === "string") appendText(el, child);
+      else el.appendChild(child);
     });
     return el;
+  }
+
+  // ﷺ inside English text: give it an Arabic font so it never renders as a box.
+  function appendText(el, text) {
+    var parts = String(text).split("ﷺ");
+    parts.forEach(function (part, i) {
+      if (part) el.appendChild(document.createTextNode(part));
+      if (i < parts.length - 1) {
+        var mark = document.createElement("span");
+        mark.className = "dp-honorific";
+        mark.lang = "ar";
+        mark.textContent = "ﷺ";
+        el.appendChild(mark);
+      }
+    });
   }
 
   /* ---------- view state (not persisted) ---------- */

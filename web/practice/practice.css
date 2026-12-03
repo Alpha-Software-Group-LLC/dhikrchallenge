@@ -33,7 +33,8 @@ html.dp-open,html.dp-open body{overflow:hidden}
 .dp-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 .dp-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:calc(.5rem + env(safe-area-inset-top,0px)) max(1rem,env(safe-area-inset-right,0px)) .5rem max(1rem,env(safe-area-inset-left,0px));background:var(--dp-bg);border-bottom:1px solid var(--dp-line)}
-.dp-title{margin:0;font-family:var(--dp-serif);font-weight:500;font-size:1.35rem;text-align:center;flex:1;min-width:0}
+.dp-title{margin:0;font-family:var(--dp-serif);font-weight:500;font-size:clamp(1.05rem,4.6vw,1.35rem);line-height:1.2;text-align:center;flex:1;min-width:0}
+.dp-honorific{font-family:var(--dp-arabic);font-style:normal}
 .dp-icon-btn{min-width:44px;min-height:44px;padding:.4rem .75rem;border:1px solid var(--dp-line);border-radius:999px;background:transparent;color:var(--dp-text);font-size:.9rem;white-space:nowrap}
 @media (max-width:380px){.dp-btn-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 

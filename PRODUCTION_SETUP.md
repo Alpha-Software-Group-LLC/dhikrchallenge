@@ -1,5 +1,13 @@
 # Production enhancement setup
 
+## Build
+
+`web/` is the source of the deployed site. `npm run build` (what Vercel runs)
+copies it to `dist/` and writes `dist/release.json` with the revision and file
+hashes. `npm run verify:baseline` proved this reproduces the recorded production
+artifact byte-for-byte. `npm test` runs the browser tests against `dist/`. See
+`docs/START_DHIKR_RELEASE.md`.
+
 This branch targets the existing Vercel project for `dhikrchallenge.com`.
 
 ## Supabase
