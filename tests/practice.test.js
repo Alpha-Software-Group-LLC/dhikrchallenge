@@ -212,6 +212,32 @@ test("touch: phone-sized tap targets and one-handed counting", async () => {
   });
 });
 
+test("counter's accessible name starts with its visible text, with and without a goal (WCAG 2.5.3)", async () => {
+  const axeSource = fs.readFileSync(path.join(__dirname, ".vendor/axe.min.js"), "utf8");
+  await withPage({ blockSupabase: true }, async ({ page }) => {
+    // The full-screen scan below runs with Context & source open, where the counter is scrolled out of view; check it here in view.
+    const check = async (visible) => {
+      const counter = page.locator(".dp-counter");
+      assert.equal((await counter.innerText()).replace(/\s+/g, " ").trim(), visible);
+      const name = await counter.getAttribute("aria-label");
+      assert.ok(name.replace(/[.,]/g, "").startsWith(visible), `"${name}" starts with "${visible}"`);
+      await page.addScriptTag({ content: axeSource });
+      const result = await page.evaluate(() => window.axe.run(".dp-counter-area", { runOnly: { type: "rule", values: ["label-content-name-mismatch"] } }));
+      assert.deepEqual(result.violations.map((v) => v.id), [], visible);
+      assert.equal(result.passes.length, 1, "the rule ran on the counter");
+    };
+    await page.goto(srv.origin + "/practice");
+    for (let i = 0; i < 3; i++) { await page.locator(".dp-counter").click(); await page.waitForTimeout(110); }
+    await check("3 of 33");
+    await page.getByRole("button", { name: /^3 of 33, count SubhanAllah/ }).waitFor();
+    await page.locator(".dp-goal-select select").selectOption("none");
+    await check("3 tap");
+    await page.locator(".dp-counter").click();
+    await check("4 tap");
+    await page.getByRole("button", { name: /^4, tap to count SubhanAllah/ }).waitFor();
+  });
+});
+
 test("RTL Arabic, 320px reflow and 200% text without horizontal scrolling", async () => {
   await withPage({ contextOptions: { viewport: { width: 320, height: 640 } } }, async ({ page }) => {
     await page.addInitScript(() => { document.addEventListener("DOMContentLoaded", () => { document.documentElement.style.fontSize = "200%"; }); });
