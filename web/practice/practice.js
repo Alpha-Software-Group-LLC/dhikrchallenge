@@ -315,10 +315,12 @@
     return h("section", { id: "dp-details", class: "dp-details", "aria-label": "About this dhikr" }, rows);
   }
 
+  // The name starts with the counter's visible text ("3 of 33", or "3 tap" with
+  // no goal) so voice control users can say what they see (WCAG 2.5.3).
   function counterLabel() {
     var g = goal();
     var n = count();
-    return "Count " + item().title + ". " + (g ? n + " of " + g : n + " so far") + ".";
+    return (g ? n + " of " + g + ", count " : n + ", tap to count ") + item().title + ".";
   }
 
   function counterBlock() {
@@ -329,6 +331,7 @@
       h("p", { class: "dp-goal-line" + (reached ? " dp-reached" : ""), id: "dp-goal-line", text: reached ? "Your goal is reached. Continue, or finish when you’re ready." : (g ? "Your goal: " + g + " (optional, your choice)" : "No goal set — count freely.") }),
       h("button", { type: "button", class: "dp-counter" + (reached ? " dp-counter-reached" : ""), "aria-label": counterLabel(), "aria-describedby": "dp-counter-hint", onclick: increment, "data-focus": "counter" }, [
         h("span", { class: "dp-count", "aria-hidden": "true", text: String(n) }),
+        " ", // the button's text reads "3 of 33", not "3of 33"; flex layout hides it
         h("span", { class: "dp-count-of", "aria-hidden": "true", text: g ? "of " + g : "tap" }),
       ]),
       h("p", { class: "dp-sr", id: "dp-counter-hint", text: "Press to add one. Undo and reset are below." }),
