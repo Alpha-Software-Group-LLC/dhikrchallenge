@@ -1,4 +1,4 @@
-// The sign-in / create-account screen behind "Sign in" and "Continue your journey".
+// Contrast on the sign-in / create-account screen behind "Sign in" and "Continue your journey".
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
