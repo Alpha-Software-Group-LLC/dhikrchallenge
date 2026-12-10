@@ -103,7 +103,7 @@ onFocus={e=>e.target.style.borderColor="var(--amber-mid)"}
 onBlur={e=>e.target.style.borderColor="var(--border2)"}
 style={inputStyle}/>
 {err&&(
-<div style={{background:"var(--rose-dim)",border:"1px solid rgba(196,122,122,0.25)",borderRadius:10,padding:"10px 14px",marginBottom:12,fontSize:12,color:"var(--rose)",fontFamily:"var(--font)"}}>
+<div role="alert" style={{background:"var(--rose-dim)",border:"1px solid rgba(196,122,122,0.25)",borderRadius:10,padding:"10px 14px",marginBottom:12,fontSize:12,color:"var(--rose)",fontFamily:"var(--font)"}}>
 {err}
 </div>
 )}
