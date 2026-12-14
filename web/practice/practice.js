@@ -125,7 +125,7 @@
 
   /* ---------- view state (not persisted) ---------- */
 
-  var view = { open: false, screen: "count", details: false, settings: false, picking: false, confirmReset: false, note: "", lastTap: 0, returnFocus: null, saved: false };
+  var view = { open: false, screen: "count", details: false, settings: false, picking: false, confirmReset: false, note: "", lastTap: 0, returnFocus: null, saved: false, draft: "" };
   var host = null;
   var liveRegion = null;
 
@@ -213,6 +213,7 @@
   function finish() {
     view.screen = "meaning";
     view.saved = false;
+    view.draft = "";
     render();
     focus("[data-focus=meaning-heading]");
   }
@@ -224,6 +225,7 @@
     if (state.reflections.length > 200) state.reflections = state.reflections.slice(-200);
     writeState();
     view.saved = true;
+    view.draft = "";
     render();
     focus("[data-focus=reflection-status]");
   }
@@ -408,7 +410,10 @@
   function meaningScreen() {
     var it = item();
     var n = count();
-    var textarea = h("textarea", { id: "dp-reflection", maxlength: "1000", rows: "3", "aria-describedby": "dp-reflection-hint" });
+    // Display changes and counts from another tab re-render this screen; the
+    // draft lives in view state so an unsaved reflection is never wiped.
+    var textarea = h("textarea", { id: "dp-reflection", maxlength: "1000", rows: "3", "aria-describedby": "dp-reflection-hint", oninput: function (event) { view.draft = event.target.value; } });
+    textarea.value = view.draft;
     return [
       header("What did I just say?"),
       settingsPanel(),
