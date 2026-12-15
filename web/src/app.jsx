@@ -106,6 +106,245 @@ function CirclesPage({circles,selectedCircle,setSelectedCircle,circleName,setCir
  </div>
  );
 }
+// Library and Ask live outside App so React keeps their state (section, filters,
+// the question and its results) and scroll position when App re-renders, for
+// example when a dhikr opens or an item is saved.
+function LearnPage({savedKeys,toggleSavedItem,setShowDetail,setPage}){
+const[section,setSection]=useState("adhkar");
+const[category,setCategory]=useState("All");
+const[savedOnly,setSavedOnly]=useState(false);
+const categories=["All",...new Set(ADHKAR.map(d=>d.category))];
+const savedFor=(type,id)=>savedKeys.has(`${type}:${id}`);
+const librarySavedCount=[...savedKeys].filter(key=>/^(dhikr|quran|hadith):/.test(key)).length;
+const visibleDhikr=(category==="All"?ADHKAR:ADHKAR.filter(d=>d.category===category)).filter(item=>!savedOnly||savedFor("dhikr",item.id));
+const sections=[
+{id:"adhkar",label:"Adhkar"},
+{id:"quran",label:"Qur’an"},
+{id:"hadith",label:"Hadith"},
+{id:"arabic",label:"Arabic"},
+{id:"guidance",label:"Guidance"},
+{id:"tools",label:"Tools"},
+];
+return(
+<div style={{height:"100%",overflowY:"auto",padding:"16px 16px 100px"}}>
+<div className="anim-up" style={{marginBottom:24}}>
+<div style={{fontSize:11,color:"var(--amber)",fontFamily:"var(--font)",fontWeight:500,textTransform:"uppercase",letterSpacing:"0.12em",marginBottom:6}}>Knowledge</div>
+<div style={{fontFamily:"var(--serif)",fontSize:26,fontWeight:400}}>A living practice</div>
+<div style={{fontSize:13,color:"var(--text2)",marginTop:6,lineHeight:1.6}}>Learn the meaning, source, and moment behind each remembrance before you begin.</div>
+<div style={{marginTop:12,padding:"11px 13px",borderRadius:10,background:"var(--amber-dim)",border:"1px solid var(--amber-mid)",fontSize:11,color:"var(--text2)",lineHeight:1.55}}>Sources are starting points for learning, not a substitute for a qualified scholar. Where a passage is a reflection, it is labeled as such.</div>
+</div>
+<div style={{display:"flex",gap:7,overflowX:"auto",paddingBottom:12,marginBottom:8,scrollbarWidth:"none"}}>
+{sections.map(item=>(
+<button key={item.id} onClick={()=>setSection(item.id)}
+style={{whiteSpace:"nowrap",padding:"8px 13px",borderRadius:16,border:`1px solid ${section===item.id?"var(--amber-mid)":"var(--border2)"}`,background:section===item.id?"var(--amber-dim)":"var(--surface)",color:section===item.id?"var(--amber2)":"var(--text3)",fontSize:11,fontFamily:"var(--font)",fontWeight:section===item.id?600:400}}>
+{item.label}
+</button>
+))}
+</div>
+<button className={`library-saved-toggle ${savedOnly?"active":""}`} onClick={()=>setSavedOnly(!savedOnly)}>{savedOnly?"Showing saved items":"Show saved items"} · {librarySavedCount}</button>
+{section==="adhkar"&&<div style={{display:"flex",gap:7,overflowX:"auto",paddingBottom:12,marginBottom:8,scrollbarWidth:"none"}}>
+{categories.map(item=>(
+<button key={item} onClick={()=>setCategory(item)}
+style={{whiteSpace:"nowrap",padding:"7px 11px",borderRadius:16,border:`1px solid ${category===item?"var(--green-mid)":"var(--border2)"}`,background:category===item?"var(--green-dim)":"var(--surface)",color:category===item?"var(--green2)":"var(--text3)",fontSize:11,fontFamily:"var(--font)",fontWeight:category===item?600:400}}>
+{item}
+</button>
+))}
+</div>}
+{section==="adhkar"&&visibleDhikr.map((d,i)=>(
+<div key={d.id} className={`anim-up d${Math.min(i+1,5)}`}
+onClick={()=>setShowDetail(d)}
+style={{background:"var(--surface)",borderRadius:14,padding:18,border:"1px solid var(--border)",marginBottom:10,cursor:"pointer",transition:"border-color 0.2s"}}
+onMouseEnter={e=>e.currentTarget.style.borderColor="var(--amber-mid)"}
+onMouseLeave={e=>e.currentTarget.style.borderColor="var(--border)"}>
+<div style={{display:"flex",alignItems:"flex-start",gap:14}}>
+<div style={{width:44,height:44,borderRadius:12,background:"var(--amber-dim)",border:"1px solid var(--amber-mid)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:22,flexShrink:0}}>{d.icon}</div>
+<div>
+<div style={{fontFamily:"var(--arabic)",fontSize:20,color:"var(--amber2)",direction:"rtl",textAlign:"left",lineHeight:1.3}}>{d.arabic}</div>
+<div style={{fontSize:14,fontWeight:500,color:"var(--text)",marginTop:4}}>{d.transliteration}</div>
+<div style={{fontSize:12,color:"var(--text3)",marginTop:2}}>{d.meaning}</div>
+<div style={{fontSize:10,color:"var(--amber)",marginTop:6,fontFamily:"var(--font)",textTransform:"uppercase",letterSpacing:"0.08em"}}>{d.category} · {d.source}</div>
+<button className="save-button" onClick={event=>{event.stopPropagation();toggleSavedItem("dhikr",d.id);}}>{savedFor("dhikr",d.id)?"Saved":"Save for later"}</button>
+</div>
+</div>
+</div>
+))}
+{section==="quran"&&(
+<div>
+<div style={{fontSize:12,color:"var(--text2)",lineHeight:1.6,marginBottom:14}}>Study Qur’an references inside Dhikr Challenge by the themes that meet daily life. These concise notes point to the passage; they are not translations or tafsir.</div>
+<div className="reading-paths">
+<div className="section-kicker">Three-passage reading paths</div>
+{QURAN_READING_PATHS.map(path=><div className="reading-path" key={path.title}><strong>{path.title}</strong><p>{path.description}</p><div>{path.items.map(id=>{const passage=QURAN_REFERENCES.find(item=>item.id===id);return <button key={id} onClick={()=>toggleSavedItem("quran",id)} className={savedFor("quran",id)?"saved":""}>{passage.reference}{savedFor("quran",id)?" · saved":""}</button>;})}</div></div>)}
+</div>
+{QURAN_REFERENCES.filter(item=>!savedOnly||savedFor("quran",item.id)).map((item,i)=>(
+<div key={item.id} className={`anim-up d${Math.min(i+1,5)}`} style={{background:"var(--surface)",borderRadius:14,padding:18,border:"1px solid var(--border)",marginBottom:10}}>
+<div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:12,marginBottom:9}}>
+<div style={{fontFamily:"var(--serif)",fontSize:18,color:"var(--green2)",fontWeight:500}}>{item.reference}</div>
+<div style={{fontSize:10,color:"var(--text3)",textAlign:"right",maxWidth:"48%"}}>{item.theme}</div>
+</div>
+<div style={{fontSize:13,color:"var(--text2)",lineHeight:1.7}}>{item.meaning}</div>
+<div style={{fontSize:10,color:"var(--amber)",marginTop:11,paddingTop:9,borderTop:"1px solid var(--border)"}}>Read the full passage in a trusted Qur’an edition before quoting it.</div>
+<button className="save-button" onClick={()=>toggleSavedItem("quran",item.id)}>{savedFor("quran",item.id)?"Saved":"Save for later"}</button>
+</div>
+))}
+</div>
+)}
+{section==="hadith"&&(
+<div>
+<div style={{fontSize:12,color:"var(--text2)",lineHeight:1.6,marginBottom:14}}>Short, referenced reminders to study alongside today’s practice. The wording below is a paraphrase; keep the collection and reference with it before sharing.</div>
+{HADITHS.filter(item=>!savedOnly||savedFor("hadith",item.id)).map((item,i)=>(
+<div key={item.id} className={`anim-up d${Math.min(i+1,5)}`} style={{background:"var(--surface)",borderRadius:14,padding:18,border:"1px solid var(--border)",marginBottom:10}}>
+<div style={{display:"flex",justifyContent:"space-between",gap:12,marginBottom:8}}>
+<div style={{fontSize:14,fontWeight:600,color:"var(--text)"}}>{item.title}</div>
+<div style={{fontSize:10,color:"var(--green2)",whiteSpace:"nowrap"}}>{item.theme}</div>
+</div>
+<div style={{fontFamily:"var(--serif)",fontSize:14,lineHeight:1.7,color:"var(--text2)"}}>{item.text}</div>
+<div style={{marginTop:12}}>
+<div style={{fontSize:10,color:"var(--text3)"}}>{item.reference}</div>
+<button className="save-button" onClick={()=>toggleSavedItem("hadith",item.id)}>{savedFor("hadith",item.id)?"Saved":"Save for later"}</button>
+</div>
+</div>
+))}
+</div>
+)}
+{section==="arabic"&&(
+<div>
+<div style={{fontSize:12,color:"var(--text2)",lineHeight:1.6,marginBottom:14}}>Learn the Arabic already used in your daily practice. Open any phrase to hear its recitation, review its meaning, and connect the words to a moment in your day.</div>
+{ADHKAR.filter(item=>!savedOnly||savedFor("dhikr",item.id)).map((item,i)=>(
+<button key={item.id} onClick={()=>setShowDetail(item)} className={`anim-up d${Math.min(i+1,5)}`} style={{display:"block",width:"100%",textAlign:"left",background:"var(--surface)",borderRadius:14,padding:18,border:"1px solid var(--border)",marginBottom:10,color:"inherit"}}>
+<div style={{display:"flex",alignItems:"center",gap:14}}>
+<div style={{width:42,height:42,borderRadius:12,background:"var(--green-dim)",border:"1px solid var(--green-mid)",display:"grid",placeItems:"center",fontSize:20,flexShrink:0}}>{item.icon}</div>
+<div style={{minWidth:0,flex:1}}>
+<div style={{fontFamily:"var(--arabic)",fontSize:21,color:"var(--amber2)",direction:"rtl",textAlign:"left",lineHeight:1.3}}>{item.arabic}</div>
+<div style={{fontSize:13,color:"var(--text)",fontWeight:600,marginTop:4}}>{item.transliteration}</div>
+<div style={{fontSize:11,color:"var(--text3)",marginTop:2}}>{item.meaning}</div>
+</div>
+<div style={{fontSize:16,color:"var(--green2)"}}>›</div>
+</div>
+</button>
+))}
+</div>
+)}
+{section==="guidance"&&(
+<div>
+<div style={{fontSize:12,color:"var(--text2)",lineHeight:1.6,marginBottom:14}}>Use the Library with humility and clarity about what the app can—and cannot—do.</div>
+{[
+{icon:"REF",title:"References before summaries",description:"Keep the Qur’an passage or hadith collection and number attached to anything you learn here. In-app notes are concise study aids, not replacements for the full source."},
+{icon:"LAW",title:"Fiqh depends on context",description:"Dhikr Challenge does not issue fatwas or choose between schools. Personal rulings can depend on your madhhab, circumstances, and details that an app cannot responsibly infer."},
+{icon:"CARE",title:"Ask a qualified person when it matters",description:"For worship, family, finance, health, or other consequential questions, take the exact situation to a qualified scholar or trusted local teacher."},
+{icon:"NOTE",title:"Practice progress is not spiritual rank",description:"Points, milestones, circles, and history describe activity inside this app only. They do not measure sincerity, faith, acceptance, or closeness to Allah."},
+].map((item,i)=>(
+<div key={item.title} className={`anim-up d${Math.min(i+1,5)}`} style={{background:"var(--surface)",borderRadius:14,padding:18,border:"1px solid var(--border)",marginBottom:10}}>
+<div style={{display:"flex",alignItems:"flex-start",gap:14}}>
+<div style={{width:42,height:42,borderRadius:12,background:"var(--amber-dim)",border:"1px solid var(--amber-mid)",display:"grid",placeItems:"center",fontSize:20,flexShrink:0}}>{item.icon}</div>
+<div><div style={{fontSize:14,fontWeight:600,color:"var(--text)"}}>{item.title}</div><div style={{fontSize:12,color:"var(--text2)",lineHeight:1.6,marginTop:5}}>{item.description}</div></div>
+</div>
+</div>
+))}
+</div>
+)}
+{section==="tools"&&(
+<div>
+<div style={{fontSize:12,color:"var(--text2)",lineHeight:1.6,marginBottom:14}}>Keep the utility layer close to the purpose: remember, learn, and practice together.</div>
+{[
+{icon:"COUNT",title:"Tasbih counter",description:"Count either daily release with Arabic audio, calm English, and progress sync.",action:()=>setPage("home"),label:"Open Today"},
+{icon:"CIRCLE",title:"Private circles",description:"Invite family, friends, or a halaqah and see gentle daily participation.",action:()=>setPage("circles"),label:"Open Circles"},
+{icon:"ASK",title:"Ask the Library",description:"Describe what you are carrying and search the app’s own Qur’an references, hadith context, and dhikr.",action:()=>setPage("ask"),label:"Ask a question"},
+{icon:"AR",title:"Arabic practice",description:"Review the Arabic, transliteration, meaning, and recitation for every dhikr in the app.",action:()=>setSection("arabic"),label:"Study Arabic"},
+].map((item,i)=>(
+<div key={item.title} className={`anim-up d${Math.min(i+1,5)}`} style={{background:"var(--surface)",borderRadius:14,padding:18,border:"1px solid var(--border)",marginBottom:10}}>
+<div style={{display:"flex",alignItems:"flex-start",gap:14}}>
+<div style={{width:42,height:42,borderRadius:12,background:"var(--green-dim)",border:"1px solid var(--green-mid)",display:"grid",placeItems:"center",fontSize:20,flexShrink:0}}>{item.icon}</div>
+<div style={{flex:1}}>
+<div style={{fontSize:14,fontWeight:600,color:"var(--text)"}}>{item.title}</div>
+<div style={{fontSize:12,color:"var(--text2)",lineHeight:1.55,marginTop:4}}>{item.description}</div>
+<button onClick={item.action} style={{marginTop:10,padding:"7px 10px",borderRadius:8,border:"1px solid var(--green-mid)",background:"var(--green-dim)",color:"var(--green2)",fontSize:11,fontWeight:600}}>{item.label}</button>
+</div>
+</div>
+</div>
+))}
+</div>
+)}
+</div>
+);
+}
+function AskPage({experience,savedKeys,toggleSavedItem,setShowDetail}){
+const[prompt,setPrompt]=useState("");
+const[answer,setAnswer]=useState(null);
+const[typeFilter,setTypeFilter]=useState("All");
+const savedQuestions=(experience.savedItems||[]).filter(item=>(item.itemType||item.item_type)==="guidance"&&(item.itemId||item.item_id||"").startsWith("ask:"));
+const questionSaveId=`ask:${prompt.trim().slice(0,156)}`;
+const visibleAskResults=answer?answer.results.filter(item=>typeFilter==="All"||item.type===typeFilter).slice(0,6):[];
+const examples=[
+"I feel anxious and need a reminder",
+"What does the Qur’an say about hardship?",
+"Which dhikr helps me return after a mistake?",
+"What should I know before asking a fiqh question?",
+];
+const submit=(event)=>{
+event?.preventDefault();
+if(!prompt.trim())return;
+setAnswer(searchIslamicLibrary(prompt));
+};
+const applyExample=(example)=>{
+setPrompt(example);
+setAnswer(searchIslamicLibrary(example));
+};
+return(
+<div style={{height:"100%",overflowY:"auto",padding:"16px 16px 100px"}}>
+<div className="anim-up" style={{marginBottom:22}}>
+<div style={{fontSize:11,color:"var(--amber)",fontFamily:"var(--font)",fontWeight:600,textTransform:"uppercase",letterSpacing:".12em",marginBottom:7}}>Study with care</div>
+<div style={{fontFamily:"var(--serif)",fontSize:30}}>Ask the library</div>
+<div style={{fontSize:13,color:"var(--text2)",lineHeight:1.65,marginTop:6}}>Describe what you’re carrying or what you want to learn. The library returns nearby Qur’an references, hadith references, and dhikr—not invented answers.</div>
+</div>
+<form onSubmit={submit} className="anim-up d1" style={{background:"linear-gradient(135deg,var(--surface),var(--bg2))",border:"1px solid var(--amber-mid)",borderRadius:18,padding:16,marginBottom:14}}>
+<label htmlFor="ask-library-prompt" style={{display:"block",fontSize:11,color:"var(--amber2)",fontWeight:600,marginBottom:8}}>What would you like to explore?</label>
+<textarea id="ask-library-prompt" value={prompt} onChange={event=>setPrompt(event.target.value)} placeholder="Try: “I’m overwhelmed. What can I read and remember?”" rows={4}
+style={{width:"100%",boxSizing:"border-box",resize:"vertical",minHeight:94,padding:12,borderRadius:11,border:"1px solid var(--border2)",background:"var(--bg2)",color:"var(--text)",fontFamily:"var(--body)",fontSize:14,lineHeight:1.55,outline:"none"}}/>
+<div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,marginTop:10}}>
+<div style={{fontSize:10,color:"var(--text3)"}}>Searches the verified in-app library</div>
+<button type="submit" disabled={!prompt.trim()} style={{padding:"10px 14px",borderRadius:9,border:"none",background:"var(--amber)",color:"var(--bg)",fontWeight:600,fontSize:12,opacity:prompt.trim()?.1:0.5}}>Search sources</button>
+</div>
+<div className="ask-filters"><span>Filter:</span>{["All","Dhikr","Hadith","Qur’an"].map(type=><button type="button" key={type} className={typeFilter===type?"active":""} onClick={()=>setTypeFilter(type)}>{type}</button>)}</div>
+</form>
+{!answer&&<div className="anim-up d2" style={{marginBottom:18}}>
+<div style={{fontSize:11,color:"var(--text3)",marginBottom:8}}>Try a prompt</div>
+<div style={{display:"flex",flexWrap:"wrap",gap:7}}>
+{examples.map(example=><button key={example} onClick={()=>applyExample(example)} style={{padding:"8px 10px",borderRadius:16,border:"1px solid var(--border2)",background:"var(--surface)",color:"var(--text2)",fontSize:11,textAlign:"left"}}>{example}</button>)}
+</div>
+</div>}
+{!answer&&savedQuestions.length>0&&<div className="saved-questions anim-up d2"><div className="section-kicker">Saved questions</div>{savedQuestions.slice(0,5).map(item=>{const text=(item.itemId||item.item_id).slice(4);return <button key={text} onClick={()=>applyExample(text)}>{text}</button>;})}</div>}
+{answer&&<div className="anim-up d2">
+<div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,marginBottom:10}}>
+<div style={{fontSize:12,color:"var(--green2)",fontWeight:600}}>Matches from the verified library</div>
+<div className="ask-result-actions"><button onClick={()=>toggleSavedItem("guidance",questionSaveId)}>{savedKeys.has(`guidance:${questionSaveId}`)?"Question saved":"Save question"}</button><button onClick={()=>{setAnswer(null);setPrompt("");}}>Clear</button></div>
+</div>
+{answer.lawPrompt&&<div style={{background:"var(--amber-dim)",border:"1px solid var(--amber-mid)",borderRadius:12,padding:13,marginBottom:10,fontSize:11,color:"var(--text2)",lineHeight:1.55}}>This is a study search, not a fatwa. Fiqh answers can differ by school and depend on personal circumstances; use the Library’s Guidance section and ask a qualified teacher for a ruling.</div>}
+{!visibleAskResults.length&&<div style={{background:"var(--surface)",border:"1px solid var(--border)",borderRadius:14,padding:18,fontSize:13,color:"var(--text2)",lineHeight:1.6}}>I couldn’t find a close match in this source type yet. Try naming a topic such as anxiety, repentance, gratitude, hardship, dhikr, prayer, Qur’an, or fiqh.</div>}
+{visibleAskResults.map((item,index)=>{
+const isDhikr=item.type==="Dhikr";
+const saveType=isDhikr?"dhikr":item.type==="Hadith"?"hadith":item.type==="Guidance"?"guidance":"quran";
+const saveKey=`${saveType}:${item.id}`;
+return <div key={`${item.type}-${item.id}-${index}`} style={{background:"var(--surface)",border:"1px solid var(--border)",borderRadius:14,padding:16,marginBottom:9}}>
+<div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:10,marginBottom:7}}>
+<div style={{fontSize:10,color:item.type==="Qur’an"?"var(--green2)":item.type==="Hadith"?"var(--amber)":"var(--text3)",fontFamily:"var(--font)",fontWeight:600,textTransform:"uppercase",letterSpacing:".08em"}}>{item.type}</div>
+{item.theme&&<div style={{fontSize:10,color:"var(--text3)",textAlign:"right"}}>{item.theme}</div>}
+</div>
+<div style={{fontSize:15,fontWeight:600,color:"var(--text)",marginBottom:6}}>{item.title||item.transliteration||item.reference}</div>
+<div style={{fontSize:13,color:"var(--text2)",lineHeight:1.65}}>{item.text||item.meaning||item.significance}</div>
+<div className="match-reason">Matched because this source is tagged with: {(item.matchedTerms||[]).slice(0,3).join(", ")||item.theme||"a curated source topic"}.</div>
+<button onClick={()=>toggleSavedItem(saveType,item.id)} className="save-button">{savedKeys.has(saveKey)?"Saved":"Save for later"}</button>
+{isDhikr&&<button onClick={()=>setShowDetail(item)} style={{marginTop:10,padding:"7px 10px",borderRadius:8,border:"1px solid var(--green-mid)",background:"var(--green-dim)",color:"var(--green2)",fontSize:11,fontWeight:600}}>Open dhikr</button>}
+<div style={{marginTop:11,paddingTop:9,borderTop:"1px solid var(--border)"}}>
+<div style={{fontSize:10,color:"var(--text3)"}}>{item.reference||item.source}</div>
+</div>
+</div>;
+})}
+<div className="followups"><div className="section-kicker">Continue exploring</div>{[`Show Qur’an references for ${answer.terms[0]||"remembrance"}`,`Show a dhikr for ${answer.terms[0]||"remembrance"}`,`What hadith relates to ${answer.terms[0]||"remembrance"}?`].map(next=><button key={next} onClick={()=>{setPrompt(next);setAnswer(searchIslamicLibrary(next));}}>{next}</button>)}</div>
+<div style={{fontSize:10,color:"var(--text3)",lineHeight:1.5,marginTop:12}}>This page retrieves from a limited, curated index. It is not trained on all Islamic knowledge and it does not replace a qualified scholar.</div>
+</div>}
+</div>
+);
+}
 function App({user,onLogout}){
 const[page,setPage]=useState("home");
 const[data,setData]=useState(freshData);
@@ -510,242 +749,6 @@ Return gently to remembrance, and let it shape how you meet the next moment.
 </div>
 );
 }
-function LearnPage(){
-const[section,setSection]=useState("adhkar");
-const[category,setCategory]=useState("All");
-const[savedOnly,setSavedOnly]=useState(false);
-const categories=["All",...new Set(ADHKAR.map(d=>d.category))];
-const savedFor=(type,id)=>savedKeys.has(`${type}:${id}`);
-const librarySavedCount=[...savedKeys].filter(key=>/^(dhikr|quran|hadith):/.test(key)).length;
-const visibleDhikr=(category==="All"?ADHKAR:ADHKAR.filter(d=>d.category===category)).filter(item=>!savedOnly||savedFor("dhikr",item.id));
-const sections=[
-{id:"adhkar",label:"Adhkar"},
-{id:"quran",label:"Qur’an"},
-{id:"hadith",label:"Hadith"},
-{id:"arabic",label:"Arabic"},
-{id:"guidance",label:"Guidance"},
-{id:"tools",label:"Tools"},
-];
-return(
-<div style={{height:"100%",overflowY:"auto",padding:"16px 16px 100px"}}>
-<div className="anim-up" style={{marginBottom:24}}>
-<div style={{fontSize:11,color:"var(--amber)",fontFamily:"var(--font)",fontWeight:500,textTransform:"uppercase",letterSpacing:"0.12em",marginBottom:6}}>Knowledge</div>
-<div style={{fontFamily:"var(--serif)",fontSize:26,fontWeight:400}}>A living practice</div>
-<div style={{fontSize:13,color:"var(--text2)",marginTop:6,lineHeight:1.6}}>Learn the meaning, source, and moment behind each remembrance before you begin.</div>
-<div style={{marginTop:12,padding:"11px 13px",borderRadius:10,background:"var(--amber-dim)",border:"1px solid var(--amber-mid)",fontSize:11,color:"var(--text2)",lineHeight:1.55}}>Sources are starting points for learning, not a substitute for a qualified scholar. Where a passage is a reflection, it is labeled as such.</div>
-</div>
-<div style={{display:"flex",gap:7,overflowX:"auto",paddingBottom:12,marginBottom:8,scrollbarWidth:"none"}}>
-{sections.map(item=>(
-<button key={item.id} onClick={()=>setSection(item.id)}
-style={{whiteSpace:"nowrap",padding:"8px 13px",borderRadius:16,border:`1px solid ${section===item.id?"var(--amber-mid)":"var(--border2)"}`,background:section===item.id?"var(--amber-dim)":"var(--surface)",color:section===item.id?"var(--amber2)":"var(--text3)",fontSize:11,fontFamily:"var(--font)",fontWeight:section===item.id?600:400}}>
-{item.label}
-</button>
-))}
-</div>
-<button className={`library-saved-toggle ${savedOnly?"active":""}`} onClick={()=>setSavedOnly(!savedOnly)}>{savedOnly?"Showing saved items":"Show saved items"} · {librarySavedCount}</button>
-{section==="adhkar"&&<div style={{display:"flex",gap:7,overflowX:"auto",paddingBottom:12,marginBottom:8,scrollbarWidth:"none"}}>
-{categories.map(item=>(
-<button key={item} onClick={()=>setCategory(item)}
-style={{whiteSpace:"nowrap",padding:"7px 11px",borderRadius:16,border:`1px solid ${category===item?"var(--green-mid)":"var(--border2)"}`,background:category===item?"var(--green-dim)":"var(--surface)",color:category===item?"var(--green2)":"var(--text3)",fontSize:11,fontFamily:"var(--font)",fontWeight:category===item?600:400}}>
-{item}
-</button>
-))}
-</div>}
-{section==="adhkar"&&visibleDhikr.map((d,i)=>(
-<div key={d.id} className={`anim-up d${Math.min(i+1,5)}`}
-onClick={()=>setShowDetail(d)}
-style={{background:"var(--surface)",borderRadius:14,padding:18,border:"1px solid var(--border)",marginBottom:10,cursor:"pointer",transition:"border-color 0.2s"}}
-onMouseEnter={e=>e.currentTarget.style.borderColor="var(--amber-mid)"}
-onMouseLeave={e=>e.currentTarget.style.borderColor="var(--border)"}>
-<div style={{display:"flex",alignItems:"flex-start",gap:14}}>
-<div style={{width:44,height:44,borderRadius:12,background:"var(--amber-dim)",border:"1px solid var(--amber-mid)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:22,flexShrink:0}}>{d.icon}</div>
-<div>
-<div style={{fontFamily:"var(--arabic)",fontSize:20,color:"var(--amber2)",direction:"rtl",textAlign:"left",lineHeight:1.3}}>{d.arabic}</div>
-<div style={{fontSize:14,fontWeight:500,color:"var(--text)",marginTop:4}}>{d.transliteration}</div>
-<div style={{fontSize:12,color:"var(--text3)",marginTop:2}}>{d.meaning}</div>
-<div style={{fontSize:10,color:"var(--amber)",marginTop:6,fontFamily:"var(--font)",textTransform:"uppercase",letterSpacing:"0.08em"}}>{d.category} · {d.source}</div>
-<button className="save-button" onClick={event=>{event.stopPropagation();toggleSavedItem("dhikr",d.id);}}>{savedFor("dhikr",d.id)?"Saved":"Save for later"}</button>
-</div>
-</div>
-</div>
-))}
-{section==="quran"&&(
-<div>
-<div style={{fontSize:12,color:"var(--text2)",lineHeight:1.6,marginBottom:14}}>Study Qur’an references inside Dhikr Challenge by the themes that meet daily life. These concise notes point to the passage; they are not translations or tafsir.</div>
-<div className="reading-paths">
-<div className="section-kicker">Three-passage reading paths</div>
-{QURAN_READING_PATHS.map(path=><div className="reading-path" key={path.title}><strong>{path.title}</strong><p>{path.description}</p><div>{path.items.map(id=>{const passage=QURAN_REFERENCES.find(item=>item.id===id);return <button key={id} onClick={()=>toggleSavedItem("quran",id)} className={savedFor("quran",id)?"saved":""}>{passage.reference}{savedFor("quran",id)?" · saved":""}</button>;})}</div></div>)}
-</div>
-{QURAN_REFERENCES.filter(item=>!savedOnly||savedFor("quran",item.id)).map((item,i)=>(
-<div key={item.id} className={`anim-up d${Math.min(i+1,5)}`} style={{background:"var(--surface)",borderRadius:14,padding:18,border:"1px solid var(--border)",marginBottom:10}}>
-<div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:12,marginBottom:9}}>
-<div style={{fontFamily:"var(--serif)",fontSize:18,color:"var(--green2)",fontWeight:500}}>{item.reference}</div>
-<div style={{fontSize:10,color:"var(--text3)",textAlign:"right",maxWidth:"48%"}}>{item.theme}</div>
-</div>
-<div style={{fontSize:13,color:"var(--text2)",lineHeight:1.7}}>{item.meaning}</div>
-<div style={{fontSize:10,color:"var(--amber)",marginTop:11,paddingTop:9,borderTop:"1px solid var(--border)"}}>Read the full passage in a trusted Qur’an edition before quoting it.</div>
-<button className="save-button" onClick={()=>toggleSavedItem("quran",item.id)}>{savedFor("quran",item.id)?"Saved":"Save for later"}</button>
-</div>
-))}
-</div>
-)}
-{section==="hadith"&&(
-<div>
-<div style={{fontSize:12,color:"var(--text2)",lineHeight:1.6,marginBottom:14}}>Short, referenced reminders to study alongside today’s practice. The wording below is a paraphrase; keep the collection and reference with it before sharing.</div>
-{HADITHS.filter(item=>!savedOnly||savedFor("hadith",item.id)).map((item,i)=>(
-<div key={item.id} className={`anim-up d${Math.min(i+1,5)}`} style={{background:"var(--surface)",borderRadius:14,padding:18,border:"1px solid var(--border)",marginBottom:10}}>
-<div style={{display:"flex",justifyContent:"space-between",gap:12,marginBottom:8}}>
-<div style={{fontSize:14,fontWeight:600,color:"var(--text)"}}>{item.title}</div>
-<div style={{fontSize:10,color:"var(--green2)",whiteSpace:"nowrap"}}>{item.theme}</div>
-</div>
-<div style={{fontFamily:"var(--serif)",fontSize:14,lineHeight:1.7,color:"var(--text2)"}}>{item.text}</div>
-<div style={{marginTop:12}}>
-<div style={{fontSize:10,color:"var(--text3)"}}>{item.reference}</div>
-<button className="save-button" onClick={()=>toggleSavedItem("hadith",item.id)}>{savedFor("hadith",item.id)?"Saved":"Save for later"}</button>
-</div>
-</div>
-))}
-</div>
-)}
-{section==="arabic"&&(
-<div>
-<div style={{fontSize:12,color:"var(--text2)",lineHeight:1.6,marginBottom:14}}>Learn the Arabic already used in your daily practice. Open any phrase to hear its recitation, review its meaning, and connect the words to a moment in your day.</div>
-{ADHKAR.filter(item=>!savedOnly||savedFor("dhikr",item.id)).map((item,i)=>(
-<button key={item.id} onClick={()=>setShowDetail(item)} className={`anim-up d${Math.min(i+1,5)}`} style={{display:"block",width:"100%",textAlign:"left",background:"var(--surface)",borderRadius:14,padding:18,border:"1px solid var(--border)",marginBottom:10,color:"inherit"}}>
-<div style={{display:"flex",alignItems:"center",gap:14}}>
-<div style={{width:42,height:42,borderRadius:12,background:"var(--green-dim)",border:"1px solid var(--green-mid)",display:"grid",placeItems:"center",fontSize:20,flexShrink:0}}>{item.icon}</div>
-<div style={{minWidth:0,flex:1}}>
-<div style={{fontFamily:"var(--arabic)",fontSize:21,color:"var(--amber2)",direction:"rtl",textAlign:"left",lineHeight:1.3}}>{item.arabic}</div>
-<div style={{fontSize:13,color:"var(--text)",fontWeight:600,marginTop:4}}>{item.transliteration}</div>
-<div style={{fontSize:11,color:"var(--text3)",marginTop:2}}>{item.meaning}</div>
-</div>
-<div style={{fontSize:16,color:"var(--green2)"}}>›</div>
-</div>
-</button>
-))}
-</div>
-)}
-{section==="guidance"&&(
-<div>
-<div style={{fontSize:12,color:"var(--text2)",lineHeight:1.6,marginBottom:14}}>Use the Library with humility and clarity about what the app can—and cannot—do.</div>
-{[
-{icon:"REF",title:"References before summaries",description:"Keep the Qur’an passage or hadith collection and number attached to anything you learn here. In-app notes are concise study aids, not replacements for the full source."},
-{icon:"LAW",title:"Fiqh depends on context",description:"Dhikr Challenge does not issue fatwas or choose between schools. Personal rulings can depend on your madhhab, circumstances, and details that an app cannot responsibly infer."},
-{icon:"CARE",title:"Ask a qualified person when it matters",description:"For worship, family, finance, health, or other consequential questions, take the exact situation to a qualified scholar or trusted local teacher."},
-{icon:"NOTE",title:"Practice progress is not spiritual rank",description:"Points, milestones, circles, and history describe activity inside this app only. They do not measure sincerity, faith, acceptance, or closeness to Allah."},
-].map((item,i)=>(
-<div key={item.title} className={`anim-up d${Math.min(i+1,5)}`} style={{background:"var(--surface)",borderRadius:14,padding:18,border:"1px solid var(--border)",marginBottom:10}}>
-<div style={{display:"flex",alignItems:"flex-start",gap:14}}>
-<div style={{width:42,height:42,borderRadius:12,background:"var(--amber-dim)",border:"1px solid var(--amber-mid)",display:"grid",placeItems:"center",fontSize:20,flexShrink:0}}>{item.icon}</div>
-<div><div style={{fontSize:14,fontWeight:600,color:"var(--text)"}}>{item.title}</div><div style={{fontSize:12,color:"var(--text2)",lineHeight:1.6,marginTop:5}}>{item.description}</div></div>
-</div>
-</div>
-))}
-</div>
-)}
-{section==="tools"&&(
-<div>
-<div style={{fontSize:12,color:"var(--text2)",lineHeight:1.6,marginBottom:14}}>Keep the utility layer close to the purpose: remember, learn, and practice together.</div>
-{[
-{icon:"COUNT",title:"Tasbih counter",description:"Count either daily release with Arabic audio, calm English, and progress sync.",action:()=>setPage("home"),label:"Open Today"},
-{icon:"CIRCLE",title:"Private circles",description:"Invite family, friends, or a halaqah and see gentle daily participation.",action:()=>setPage("circles"),label:"Open Circles"},
-{icon:"ASK",title:"Ask the Library",description:"Describe what you are carrying and search the app’s own Qur’an references, hadith context, and dhikr.",action:()=>setPage("ask"),label:"Ask a question"},
-{icon:"AR",title:"Arabic practice",description:"Review the Arabic, transliteration, meaning, and recitation for every dhikr in the app.",action:()=>setSection("arabic"),label:"Study Arabic"},
-].map((item,i)=>(
-<div key={item.title} className={`anim-up d${Math.min(i+1,5)}`} style={{background:"var(--surface)",borderRadius:14,padding:18,border:"1px solid var(--border)",marginBottom:10}}>
-<div style={{display:"flex",alignItems:"flex-start",gap:14}}>
-<div style={{width:42,height:42,borderRadius:12,background:"var(--green-dim)",border:"1px solid var(--green-mid)",display:"grid",placeItems:"center",fontSize:20,flexShrink:0}}>{item.icon}</div>
-<div style={{flex:1}}>
-<div style={{fontSize:14,fontWeight:600,color:"var(--text)"}}>{item.title}</div>
-<div style={{fontSize:12,color:"var(--text2)",lineHeight:1.55,marginTop:4}}>{item.description}</div>
-<button onClick={item.action} style={{marginTop:10,padding:"7px 10px",borderRadius:8,border:"1px solid var(--green-mid)",background:"var(--green-dim)",color:"var(--green2)",fontSize:11,fontWeight:600}}>{item.label}</button>
-</div>
-</div>
-</div>
-))}
-</div>
-)}
-</div>
-);
-}
-function AskPage(){
-const[prompt,setPrompt]=useState("");
-const[answer,setAnswer]=useState(null);
-const[typeFilter,setTypeFilter]=useState("All");
-const savedQuestions=(experience.savedItems||[]).filter(item=>(item.itemType||item.item_type)==="guidance"&&(item.itemId||item.item_id||"").startsWith("ask:"));
-const questionSaveId=`ask:${prompt.trim().slice(0,156)}`;
-const visibleAskResults=answer?answer.results.filter(item=>typeFilter==="All"||item.type===typeFilter).slice(0,6):[];
-const examples=[
-"I feel anxious and need a reminder",
-"What does the Qur’an say about hardship?",
-"Which dhikr helps me return after a mistake?",
-"What should I know before asking a fiqh question?",
-];
-const submit=(event)=>{
-event?.preventDefault();
-if(!prompt.trim())return;
-setAnswer(searchIslamicLibrary(prompt));
-};
-const applyExample=(example)=>{
-setPrompt(example);
-setAnswer(searchIslamicLibrary(example));
-};
-return(
-<div style={{height:"100%",overflowY:"auto",padding:"16px 16px 100px"}}>
-<div className="anim-up" style={{marginBottom:22}}>
-<div style={{fontSize:11,color:"var(--amber)",fontFamily:"var(--font)",fontWeight:600,textTransform:"uppercase",letterSpacing:".12em",marginBottom:7}}>Study with care</div>
-<div style={{fontFamily:"var(--serif)",fontSize:30}}>Ask the library</div>
-<div style={{fontSize:13,color:"var(--text2)",lineHeight:1.65,marginTop:6}}>Describe what you’re carrying or what you want to learn. The library returns nearby Qur’an references, hadith references, and dhikr—not invented answers.</div>
-</div>
-<form onSubmit={submit} className="anim-up d1" style={{background:"linear-gradient(135deg,var(--surface),var(--bg2))",border:"1px solid var(--amber-mid)",borderRadius:18,padding:16,marginBottom:14}}>
-<label htmlFor="ask-library-prompt" style={{display:"block",fontSize:11,color:"var(--amber2)",fontWeight:600,marginBottom:8}}>What would you like to explore?</label>
-<textarea id="ask-library-prompt" value={prompt} onChange={event=>setPrompt(event.target.value)} placeholder="Try: “I’m overwhelmed. What can I read and remember?”" rows={4}
-style={{width:"100%",boxSizing:"border-box",resize:"vertical",minHeight:94,padding:12,borderRadius:11,border:"1px solid var(--border2)",background:"var(--bg2)",color:"var(--text)",fontFamily:"var(--body)",fontSize:14,lineHeight:1.55,outline:"none"}}/>
-<div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,marginTop:10}}>
-<div style={{fontSize:10,color:"var(--text3)"}}>Searches the verified in-app library</div>
-<button type="submit" disabled={!prompt.trim()} style={{padding:"10px 14px",borderRadius:9,border:"none",background:"var(--amber)",color:"var(--bg)",fontWeight:600,fontSize:12,opacity:prompt.trim()?.1:0.5}}>Search sources</button>
-</div>
-<div className="ask-filters"><span>Filter:</span>{["All","Dhikr","Hadith","Qur’an"].map(type=><button type="button" key={type} className={typeFilter===type?"active":""} onClick={()=>setTypeFilter(type)}>{type}</button>)}</div>
-</form>
-{!answer&&<div className="anim-up d2" style={{marginBottom:18}}>
-<div style={{fontSize:11,color:"var(--text3)",marginBottom:8}}>Try a prompt</div>
-<div style={{display:"flex",flexWrap:"wrap",gap:7}}>
-{examples.map(example=><button key={example} onClick={()=>applyExample(example)} style={{padding:"8px 10px",borderRadius:16,border:"1px solid var(--border2)",background:"var(--surface)",color:"var(--text2)",fontSize:11,textAlign:"left"}}>{example}</button>)}
-</div>
-</div>}
-{!answer&&savedQuestions.length>0&&<div className="saved-questions anim-up d2"><div className="section-kicker">Saved questions</div>{savedQuestions.slice(0,5).map(item=>{const text=(item.itemId||item.item_id).slice(4);return <button key={text} onClick={()=>applyExample(text)}>{text}</button>;})}</div>}
-{answer&&<div className="anim-up d2">
-<div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,marginBottom:10}}>
-<div style={{fontSize:12,color:"var(--green2)",fontWeight:600}}>Matches from the verified library</div>
-<div className="ask-result-actions"><button onClick={()=>toggleSavedItem("guidance",questionSaveId)}>{savedKeys.has(`guidance:${questionSaveId}`)?"Question saved":"Save question"}</button><button onClick={()=>{setAnswer(null);setPrompt("");}}>Clear</button></div>
-</div>
-{answer.lawPrompt&&<div style={{background:"var(--amber-dim)",border:"1px solid var(--amber-mid)",borderRadius:12,padding:13,marginBottom:10,fontSize:11,color:"var(--text2)",lineHeight:1.55}}>This is a study search, not a fatwa. Fiqh answers can differ by school and depend on personal circumstances; use the Library’s Guidance section and ask a qualified teacher for a ruling.</div>}
-{!visibleAskResults.length&&<div style={{background:"var(--surface)",border:"1px solid var(--border)",borderRadius:14,padding:18,fontSize:13,color:"var(--text2)",lineHeight:1.6}}>I couldn’t find a close match in this source type yet. Try naming a topic such as anxiety, repentance, gratitude, hardship, dhikr, prayer, Qur’an, or fiqh.</div>}
-{visibleAskResults.map((item,index)=>{
-const isDhikr=item.type==="Dhikr";
-const saveType=isDhikr?"dhikr":item.type==="Hadith"?"hadith":item.type==="Guidance"?"guidance":"quran";
-const saveKey=`${saveType}:${item.id}`;
-return <div key={`${item.type}-${item.id}-${index}`} style={{background:"var(--surface)",border:"1px solid var(--border)",borderRadius:14,padding:16,marginBottom:9}}>
-<div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:10,marginBottom:7}}>
-<div style={{fontSize:10,color:item.type==="Qur’an"?"var(--green2)":item.type==="Hadith"?"var(--amber)":"var(--text3)",fontFamily:"var(--font)",fontWeight:600,textTransform:"uppercase",letterSpacing:".08em"}}>{item.type}</div>
-{item.theme&&<div style={{fontSize:10,color:"var(--text3)",textAlign:"right"}}>{item.theme}</div>}
-</div>
-<div style={{fontSize:15,fontWeight:600,color:"var(--text)",marginBottom:6}}>{item.title||item.transliteration||item.reference}</div>
-<div style={{fontSize:13,color:"var(--text2)",lineHeight:1.65}}>{item.text||item.meaning||item.significance}</div>
-<div className="match-reason">Matched because this source is tagged with: {(item.matchedTerms||[]).slice(0,3).join(", ")||item.theme||"a curated source topic"}.</div>
-<button onClick={()=>toggleSavedItem(saveType,item.id)} className="save-button">{savedKeys.has(saveKey)?"Saved":"Save for later"}</button>
-{isDhikr&&<button onClick={()=>setShowDetail(item)} style={{marginTop:10,padding:"7px 10px",borderRadius:8,border:"1px solid var(--green-mid)",background:"var(--green-dim)",color:"var(--green2)",fontSize:11,fontWeight:600}}>Open dhikr</button>}
-<div style={{marginTop:11,paddingTop:9,borderTop:"1px solid var(--border)"}}>
-<div style={{fontSize:10,color:"var(--text3)"}}>{item.reference||item.source}</div>
-</div>
-</div>;
-})}
-<div className="followups"><div className="section-kicker">Continue exploring</div>{[`Show Qur’an references for ${answer.terms[0]||"remembrance"}`,`Show a dhikr for ${answer.terms[0]||"remembrance"}`,`What hadith relates to ${answer.terms[0]||"remembrance"}?`].map(next=><button key={next} onClick={()=>{setPrompt(next);setAnswer(searchIslamicLibrary(next));}}>{next}</button>)}</div>
-<div style={{fontSize:10,color:"var(--text3)",lineHeight:1.5,marginTop:12}}>This page retrieves from a limited, curated index. It is not trained on all Islamic knowledge and it does not replace a qualified scholar.</div>
-</div>}
-</div>
-);
-}
 function DhikrDetail(){
 if(!showDetail)return null;
 const d=showDetail;
@@ -831,8 +834,8 @@ return(
 {page==="home"&&<HomePage/>}
 {page==="circles"&&<CirclesPage circles={circles} selectedCircle={selectedCircle} setSelectedCircle={setSelectedCircle} circleName={circleName} setCircleName={setCircleName} inviteCode={inviteCode} setInviteCode={setInviteCode} circleBusy={circleBusy} circleError={circleError} setCircleError={setCircleError} circleMembers={circleMembers} circleToday={circleToday} circleIntention={circleIntention} setCircleIntention={setCircleIntention} intentionBusy={intentionBusy} user={user} createCircle={createCircle} joinCircle={joinCircle} saveCircleIntention={saveCircleIntention}/>}
 {page==="progress"&&<ProgressPage/>}
-{page==="learn"&&<LearnPage/>}
-{page==="ask"&&<AskPage/>}
+{page==="learn"&&<LearnPage savedKeys={savedKeys} toggleSavedItem={toggleSavedItem} setShowDetail={setShowDetail} setPage={setPage}/>}
+{page==="ask"&&<AskPage experience={experience} savedKeys={savedKeys} toggleSavedItem={toggleSavedItem} setShowDetail={setShowDetail}/>}
 {page==="platforms"&&<PlatformsPage/>}
 </div>
 {activeTasbih&&<TasbihCounter dhikr={activeTasbih} onComplete={completeDhikr} onClose={()=>setActiveTasbih(null)}/>}
