@@ -798,9 +798,9 @@ Start Counting · {d.target}{d.unit?" "+d.unit:"×"}
 }
 return(
 <div style={{height:"100%",display:"flex",flexDirection:"column",background:"var(--bg)",maxWidth:1180,margin:"0 auto",position:"relative",boxShadow:"0 0 80px rgba(0,0,0,.18)"}}>
-<button className="menu-toggle" type="button" aria-label={menuOpen?"Close menu":"Open menu"} aria-expanded={menuOpen} aria-controls="app-menu" onClick={()=>setMenuOpen(!menuOpen)}>
+{!(activeTasbih||showDetail||showSettings||pendingReflection)&&<button className="menu-toggle" type="button" aria-label={menuOpen?"Close menu":"Open menu"} aria-expanded={menuOpen} aria-controls="app-menu" onClick={()=>setMenuOpen(!menuOpen)}>
  <span/><span/><span/>
-</button>
+</button>}
 {menuOpen&&<>
  <button className="menu-scrim" type="button" aria-label="Close menu" onClick={()=>setMenuOpen(false)}/>
  <aside id="app-menu" className="menu-panel" aria-label="Main menu">
