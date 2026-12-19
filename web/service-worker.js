@@ -1,4 +1,4 @@
-const CACHE = "dhikr-shell-v4";
+const CACHE = "dhikr-shell-v5";
 const SHELL = [
   "/",
   "/offline.html",
