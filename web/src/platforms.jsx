@@ -160,10 +160,10 @@ function PlatformsPage() {
   };
 
   return (
-    <div className="platforms-page">
+    <main className="platforms-page" aria-labelledby="platforms-title">
       <div className="anim-up platforms-header">
         <div style={{fontSize:11,color:"var(--amber)",fontFamily:"var(--font)",fontWeight:600,textTransform:"uppercase",letterSpacing:".12em",marginBottom:8}}>Where to Practice</div>
-        <div className="platforms-title">Platforms & Apps</div>
+        <h1 className="platforms-title" id="platforms-title">Platforms & Apps</h1>
         <div className="platforms-desc">
           The Dhikr Challenge is designed to be with you wherever you need a quiet moment of return. 
           Your practice, reflections, and circles sync seamlessly across all your devices with full audio parity.
@@ -174,7 +174,7 @@ function PlatformsPage() {
       <div className="anim-up platforms-content">
         {PLATFORMS_DATA.map((section) => (
           <div key={section.category} className="platform-section">
-            <div className="platform-section-title">{section.category}</div>
+            <h2 className="platform-section-title">{section.category}</h2>
             <div className="platform-grid">
               {section.items.map((platform) => (
                 <div key={platform.id} className={`platform-card ${platform.available ? 'active' : 'pending'}`}>
@@ -187,7 +187,7 @@ function PlatformsPage() {
                       {getPlatformIcon(platform.icon)}
                     </div>
                     <div>
-                      <div className="platform-name">{platform.name}</div>
+                      <h3 className="platform-name">{platform.name}</h3>
                       <div className="platform-status">
                         {platform.status}
                       </div>
@@ -220,6 +220,6 @@ function PlatformsPage() {
           </div>
         ))}
       </div>
-    </div>
+    </main>
   );
 }
