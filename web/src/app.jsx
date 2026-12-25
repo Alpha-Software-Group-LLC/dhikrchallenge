@@ -339,7 +339,7 @@ return(
 <div style={{fontFamily:"var(--serif)",fontSize:15,fontStyle:"italic",color:"var(--text)",marginBottom:4}}>{currentDhikr.transliteration}</div>
 <div style={{fontSize:13,color:"var(--text2)",marginBottom:16}}>{currentDhikr.meaning} — {currentDhikr.target}×</div>
 <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,marginBottom:16}}>
-<span style={{fontSize:10,color:"var(--text3)"}}>Arabic-only recitation available</span>
+<span style={{fontSize:10,color:"var(--text3)"}}>{ARABIC_AUDIO[currentDhikr.id]?"Arabic-only recitation available":"Arabic audio pending verification"}</span>
 <RecitationControls dhikr={currentDhikr} compact/>
 </div>
 {!challengeCompleted?(
