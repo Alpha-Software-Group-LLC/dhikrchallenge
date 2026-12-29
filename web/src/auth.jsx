@@ -118,7 +118,7 @@ style={{color:"var(--amber)",cursor:"pointer",fontWeight:600}}>
 {mode==="signup"?"Sign in":"Create one"}
 </span>
 </div>
-<div style={{textAlign:"center",marginTop:24,fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",letterSpacing:"0.04em",lineHeight:1.6,opacity:0.7}}>
+<div style={{textAlign:"center",marginTop:24,fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",letterSpacing:"0.04em",lineHeight:1.6}}>
 Your account &amp; practice are securely synced<br/>across your devices.
 </div>
 </div>
