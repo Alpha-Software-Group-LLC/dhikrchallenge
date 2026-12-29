@@ -103,7 +103,7 @@ onFocus={e=>e.target.style.borderColor="var(--amber-mid)"}
 onBlur={e=>e.target.style.borderColor="var(--border2)"}
 style={inputStyle}/>
 {err&&(
-<div style={{background:"var(--rose-dim)",border:"1px solid rgba(196,122,122,0.25)",borderRadius:10,padding:"10px 14px",marginBottom:12,fontSize:12,color:"var(--rose)",fontFamily:"var(--font)"}}>
+<div role="alert" style={{background:"var(--rose-dim)",border:"1px solid rgba(196,122,122,0.25)",borderRadius:10,padding:"10px 14px",marginBottom:12,fontSize:12,color:"var(--rose)",fontFamily:"var(--font)"}}>
 {err}
 </div>
 )}
@@ -118,7 +118,7 @@ style={{color:"var(--amber)",cursor:"pointer",fontWeight:600}}>
 {mode==="signup"?"Sign in":"Create one"}
 </span>
 </div>
-<div style={{textAlign:"center",marginTop:24,fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",letterSpacing:"0.04em",lineHeight:1.6,opacity:0.7}}>
+<div style={{textAlign:"center",marginTop:24,fontSize:10,color:"var(--text3)",fontFamily:"var(--mono)",letterSpacing:"0.04em",lineHeight:1.6}}>
 Your account &amp; practice are securely synced<br/>across your devices.
 </div>
 </div>

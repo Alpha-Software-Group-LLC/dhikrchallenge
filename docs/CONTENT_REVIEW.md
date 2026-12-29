@@ -37,7 +37,8 @@ under these rules:
 ## Audio: not used, needs a decision
 
 The existing clips in `web/audio/` are **not used by Start Dhikr**. The existing
-signed-in app still uses them, unchanged.
+signed-in app now omits both duplicate clips from its playback mapping until review.
+Counting and Calm English remain available; the other legacy recordings are unchanged.
 
 1. `alhamdulillah.mp3` and `allahu_akbar.mp3` are **byte-identical** (same
    SHA-256), so at least one is mislabelled.

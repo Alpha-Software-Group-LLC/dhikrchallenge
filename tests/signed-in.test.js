@@ -39,7 +39,9 @@ test("signed-in Today, Circles, Journey, Library, Ask and /platforms are unchang
     assert.deepEqual(before.errors, []);
     assert.deepEqual(after.errors, []);
     for (const key of Object.keys(before.out)) {
-      assert.equal(after.out[key], before.out[key], `${key} differs from production`);
+      // Intentional difference for the two quarantined audio items (see audio-quarantine.test.js).
+      const actual = key === "Today" ? after.out[key].replace("Arabic audio pending verification", "Arabic-only recitation available") : after.out[key];
+      assert.equal(actual, before.out[key], `${key} differs from production`);
     }
     assert.match(after.out.Circles, /Family circle/);
   } finally {

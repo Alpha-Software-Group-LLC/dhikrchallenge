@@ -37,13 +37,14 @@ const ARABIC_AUDIO={
 astaghfirullah:"/audio/astaghfirullah.mp3",
 la_ilaha_illallah:"/audio/la_ilaha_illallah.mp3",
 subhanallah:"/audio/subhanallah.mp3",
-alhamdulillah:"/audio/alhamdulillah.mp3",
-allahu_akbar:"/audio/allahu_akbar.mp3",
+// Alhamdulillah and Allahu Akbar currently point to byte-identical clips.
+// Omit both until the phrase and recording rights of each have been verified.
 quran_reading:"/audio/quran_reading.mp3",
 salawat:"/audio/salawat.mp3",
 hawqala:"/audio/hawqala.mp3"
 };
 const ARABIC_AUDIO_CREDIT="Clear human recitation · Hamad Al-Duraim";
+const ARABIC_AUDIO_UNAVAILABLE="Arabic audio is pending verification. Calm English is available.";
 async function loadArabicAudio(text){
 if(arabicAudioCache[text])return arabicAudioCache[text];
 const dhikr=ADHKAR.find(item=>item.arabic===text);
@@ -106,6 +107,10 @@ const play=async(ev)=>{
 ev.stopPropagation();
 if(playing){stop();return;}
 setAudioError("");
+if(!ARABIC_AUDIO[dhikr.id]&&mode!=="english"){
+setAudioError(ARABIC_AUDIO_UNAVAILABLE);
+return;
+}
 setLoading(true);
 setPlaying(true);
 const done=()=>{setPlaying(false);setLoading(false);};
@@ -115,7 +120,7 @@ else playArabic(done);
 };
 useEffect(()=>()=>stop(),[]);
 return(
-<div onClick={ev=>ev.stopPropagation()} style={{display:"inline-flex",alignItems:"center",gap:6}}>
+<div onClick={ev=>ev.stopPropagation()} style={{display:"inline-flex",alignItems:"center",gap:6,flexWrap:audioError?"wrap":undefined,maxWidth:"100%"}}>
 <select value={mode} onChange={ev=>{stop();setMode(ev.target.value);try{localStorage.setItem("dhikr-recitation-mode",ev.target.value);}catch(error){}}} aria-label="Recitation language"
 style={{padding:compact?"6px 7px":"8px 9px",borderRadius:8,border:"1px solid var(--amber-mid)",background:"var(--amber-dim)",color:"var(--amber2)",fontSize:compact?10:11,fontFamily:"var(--font)",fontWeight:600,outline:"none"}}>
 <option value="arabic">Arabic</option>
@@ -127,8 +132,8 @@ style={{display:"inline-flex",alignItems:"center",gap:6,padding:compact?"7px 9px
 <span>{loading?"…":playing?"■":"▶"}</span>
 <span>{loading?"Loading":playing?"Stop":"Play"}</span>
 </button>
-{!compact&&<div style={{fontSize:10,color:"var(--text3)",whiteSpace:"nowrap"}}>{ARABIC_AUDIO_CREDIT}</div>}
-{audioError&&<div role="status" style={{fontSize:10,color:"var(--rose)",whiteSpace:"nowrap"}}>{audioError}</div>}
+{!compact&&ARABIC_AUDIO[dhikr.id]&&<div style={{fontSize:10,color:"var(--text3)",whiteSpace:"nowrap"}}>{ARABIC_AUDIO_CREDIT}</div>}
+{audioError&&<div role="status" style={{fontSize:10,color:"var(--rose)",flexBasis:"100%",maxWidth:200}}>{audioError}</div>}
 </div>
 );
 }
@@ -243,6 +248,11 @@ if(onDone)onDone();
 }
 };
 const speakSelected=(dhikrId,onDone)=>{
+if(!ARABIC_AUDIO[dhikrId]&&recitationMode!=="english"){
+// Do not substitute another Arabic phrase, and never block counting/completion.
+if(onDone)onDone();
+return;
+}
 if(recitationMode==="english"){
 speakEnglish(DHIKR_ENGLISH[dhikrId]||"",onDone);
 }else if(recitationMode==="both"){
@@ -293,6 +303,7 @@ style={{background:"var(--amber-dim)",border:"1px solid var(--amber-mid)",border
 </select>
 </div>
 </div>
+{!ARABIC_AUDIO[dhikr.id]&&<div role="status" style={{textAlign:"center",color:"var(--text2)",fontSize:11,padding:"0 16px 4px"}}>{ARABIC_AUDIO_UNAVAILABLE}</div>}
 <div style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"0 24px",position:"relative"}}>
 <div style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center",pointerEvents:"none"}}>
 <div style={{width:300,height:300,borderRadius:"50%",border:"1px solid var(--green-mid)",opacity:0.2,animation:"rotate 60s linear infinite"}}/>
