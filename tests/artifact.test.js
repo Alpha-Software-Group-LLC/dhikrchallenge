@@ -12,6 +12,8 @@ test("dist differs from the production artifact only in the intended files", () 
   assert.deepEqual(report.removed, []);
   assert.deepEqual(report.added, ["landing.css", "practice/content.js", "practice/practice.css", "practice/practice.js"]);
   assert.deepEqual(report.changed, ["bootstrap.js", "index.html", "manifest.webmanifest", "offline.html", "service-worker.js", "src/app.jsx", "src/auth.jsx", "src/components.jsx", "src/landing.jsx", "styles.css"]);
+
+  assert.deepEqual(report.changed, ["bootstrap.js", "index.html", "manifest.webmanifest", "offline.html", "service-worker.js", "src/app.jsx", "src/components.jsx", "src/landing.jsx", "src/platforms.jsx", "styles.css"]);
 });
 
 test("release.json records the revision and a hash for every shipped file", () => {
