@@ -29,7 +29,7 @@ function CirclesPage({circles,selectedCircle,setSelectedCircle,circleName,setCir
  <div className="anim-up" style={{marginBottom:24}}>
  <div style={{fontSize:11,color:"var(--amber)",fontFamily:"var(--font)",fontWeight:600,textTransform:"uppercase",letterSpacing:".12em",marginBottom:7}}>Practice together</div>
  <div style={{fontFamily:"var(--serif)",fontSize:30}}>Your circles</div>
- <div style={{fontSize:13,color:"var(--text2)",lineHeight:1.65,marginTop:6}}>Invite the people you love. See who has shown up for today’s challenge without turning worship into a competition.</div>
+ <div style={{fontSize:13,color:"var(--text2)",lineHeight:1.65,marginTop:6}}>Invite the people you love. See who has shown up today without turning worship into a competition.</div>
  </div>
  <div className="anim-up d1" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:10,marginBottom:18}}>
  <div style={{background:"var(--surface)",border:"1px solid var(--border2)",borderRadius:14,padding:16}}>
@@ -82,7 +82,7 @@ function CirclesPage({circles,selectedCircle,setSelectedCircle,circleName,setCir
  </button>
  </div>
  </div>
- <div style={{fontSize:11,color:"var(--text3)",lineHeight:1.5,marginBottom:14}}>A gentle view of who has engaged with today’s Daily Challenge. No counts, streaks, scores, or personal details are shared.</div>
+ <div style={{fontSize:11,color:"var(--text3)",lineHeight:1.5,marginBottom:14}}>A gentle view of who has taken part today. No counts, streaks, scores, or personal details are shared.</div>
  <div style={{margin:"0 0 16px",padding:"14px",background:"var(--bg2)",border:"1px solid var(--border)",borderRadius:10}}>
  <div style={{fontSize:10,color:"var(--amber)",fontWeight:600,textTransform:"uppercase",letterSpacing:".1em",marginBottom:7}}>Today’s shared intention</div>
  {selectedCircle.ownerId===user.id?<div style={{display:"flex",gap:8}}><input aria-label="Circle intention" value={circleIntention} onChange={e=>setCircleIntention(e.target.value)} onKeyDown={e=>e.key==="Enter"&&saveCircleIntention()} placeholder="A small intention for the circle" style={{flex:1,minWidth:0,padding:"10px",background:"var(--surface)",border:"1px solid var(--border2)",color:"var(--text)",fontFamily:"var(--font)"}}/><button onClick={saveCircleIntention} disabled={intentionBusy} style={{padding:"9px 12px",background:"var(--amber-dim)",border:"1px solid var(--amber-mid)",color:"var(--amber2)",fontWeight:600,fontSize:11}}>{intentionBusy?"Saving":"Save"}</button></div>:<div style={{fontFamily:"var(--body)",fontSize:13,color:"var(--text2)"}}>{circleToday?.intention||"The circle has not set an intention yet."}</div>}
@@ -549,7 +549,7 @@ return(
 <div style={{position:"relative",zIndex:1}}>
 <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:12}}>
 <div>
-<div style={{fontSize:10,color:"var(--green2)",fontFamily:"var(--font)",fontWeight:600,textTransform:"uppercase",letterSpacing:".12em",marginBottom:6}}>Today’s daily challenge</div>
+<div style={{fontSize:10,color:"var(--green2)",fontFamily:"var(--font)",fontWeight:600,textTransform:"uppercase",letterSpacing:".12em",marginBottom:6}}>Today’s dhikr</div>
 <div style={{fontFamily:"var(--serif)",fontSize:21,color:"var(--text)"}}>{window.label}</div>
 <div style={{fontSize:12,color:"var(--text2)",marginTop:4,lineHeight:1.5}}>{window.note}</div>
 </div>
@@ -570,7 +570,7 @@ return(
 <div style={{position:"relative",zIndex:2}}>
 <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:16}}>
 <div>
-<div style={{fontSize:11,color:"var(--amber)",fontFamily:"var(--font)",fontWeight:500,textTransform:"uppercase",letterSpacing:"0.1em",marginBottom:6}}>Today's Challenge · Day {dailyChallengeNumber()}</div>
+<div style={{fontSize:11,color:"var(--amber)",fontFamily:"var(--font)",fontWeight:500,textTransform:"uppercase",letterSpacing:"0.1em",marginBottom:6}}>Today’s dhikr · Day {dailyChallengeNumber()}</div>
 <div style={{fontFamily:"var(--arabic)",fontSize:30,color:"var(--amber2)",direction:"rtl",lineHeight:1.3}}>{currentDhikr.arabic}</div>
 </div>
 <span style={{fontSize:28}}>{currentDhikr.icon}</span>
@@ -812,9 +812,11 @@ return(
    <button className="menu-close" type="button" aria-label="Close menu" onClick={()=>setMenuOpen(false)}>×</button>
   </div>
   <div className="menu-links">
+   <button className="menu-link" type="button" data-open-companion="challenge" onClick={()=>setMenuOpen(false)}><span>The challenge</span><small>A new one every three days</small></button>
    <button className="menu-link" type="button" data-start-dhikr="" onClick={()=>setMenuOpen(false)}><span>Start Dhikr</span><small>Count privately on this device</small></button>
    <button className="menu-link" type="button" data-open-salah="prayer" onClick={()=>setMenuOpen(false)}><span>Prayer times</span><small>Times, qibla and alerts</small></button>
    <button className="menu-link" type="button" data-open-salah="path" onClick={()=>setMenuOpen(false)}><span>30-day path</span><small>One dhikr a day, at your pace</small></button>
+   <button className="menu-link" type="button" data-open-companion="quran" onClick={()=>setMenuOpen(false)}><span>Quran</span><small>Arabic with English meaning</small></button>
    {[
     {k:"home",label:"Today",note:"Your daily practice"},
     {k:"circles",label:"Circles",note:"Practice with your people"},

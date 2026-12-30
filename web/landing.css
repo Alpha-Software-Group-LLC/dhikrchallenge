@@ -61,3 +61,5 @@ a.lp-outline{display:inline-flex;align-items:center;text-decoration:none}
 .lp-footer p{margin:0 0 .35rem}
 
 @media (prefers-reduced-motion:reduce){.lp *{transition:none!important;animation:none!important}}
+.lp-card{cursor:pointer}
+.lp-more{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem}

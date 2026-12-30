@@ -18,7 +18,7 @@
     let refreshing=false;
     navigator.serviceWorker.addEventListener("controllerchange",()=>{
       // First install: nothing stale to replace. During practice: never interrupt.
-      if(refreshing||!hadController||(window.DhikrPractice&&window.DhikrPractice.isOpen())||(window.DhikrSalah&&window.DhikrSalah.isOpen()))return;
+      if(refreshing||!hadController||(window.DhikrPractice&&window.DhikrPractice.isOpen())||(window.DhikrTabs&&window.DhikrTabs.anyOpen()))return;
       refreshing=true;
       window.location.reload();
     });

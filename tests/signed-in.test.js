@@ -40,8 +40,14 @@ test("signed-in Today, Circles, Journey, Library, Ask and /platforms are unchang
     assert.deepEqual(after.errors, []);
     for (const key of Object.keys(before.out)) {
       // Intentional difference for the two quarantined audio items (see audio-quarantine.test.js).
-      const actual = key === "Today" ? after.out[key].replace("Arabic audio pending verification", "Arabic-only recitation available") : after.out[key];
-      assert.equal(actual, before.out[key], `${key} differs from production`);
+      let actual = after.out[key], expected = before.out[key];
+      if (key === "Today") {
+        actual = actual.replace("Arabic audio pending verification", "Arabic-only recitation available");
+        // "Challenge" now means the shared one at /challenge, so this page says "dhikr".
+        expected = expected.replace("TODAY’S DAILY CHALLENGE", "TODAY’S DHIKR").replace("TODAY'S CHALLENGE · DAY", "TODAY’S DHIKR · DAY");
+      }
+      if (key === "Circles") expected = expected.replace("See who has shown up for today’s challenge", "See who has shown up today").replace("engaged with today’s Daily Challenge.", "taken part today.");
+      assert.equal(actual, expected, `${key} differs from production`);
     }
     assert.match(after.out.Circles, /Family circle/);
   } finally {

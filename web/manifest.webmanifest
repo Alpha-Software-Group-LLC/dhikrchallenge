@@ -31,6 +31,16 @@
       "url": "/prayer"
     },
     {
+      "name": "The challenge",
+      "short_name": "Challenge",
+      "url": "/challenge"
+    },
+    {
+      "name": "Quran",
+      "short_name": "Quran",
+      "url": "/quran"
+    },
+    {
       "name": "Today’s practice",
       "short_name": "Today",
       "url": "/"

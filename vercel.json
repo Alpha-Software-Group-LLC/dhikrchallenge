@@ -11,6 +11,22 @@
       "destination": "/"
     },
     {
+      "source": "/challenge",
+      "destination": "/"
+    },
+    {
+      "source": "/quran",
+      "destination": "/"
+    },
+    {
+      "source": "/sunnah",
+      "destination": "/"
+    },
+    {
+      "source": "/zakat",
+      "destination": "/"
+    },
+    {
       "source": "/path",
       "destination": "/"
     },

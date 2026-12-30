@@ -407,15 +407,6 @@
     return rows;
   }
 
-  function tabButton(id, label) {
-    return button(label, "sl-tab", function () {
-      if (view.tab === id) return;
-      view.tab = id; view.note = "";
-      window.history.replaceState(window.history.state, "", id === "path" ? "/path" : "/prayer");
-      render(); host.scrollTop = 0; focus("[data-tab=" + id + "]");
-    }, { "aria-pressed": String(view.tab === id), "data-tab": id });
-  }
-
   function render() {
     if (!host) return;
     var theme = "calm";
@@ -429,7 +420,7 @@
         h("span", { class: "sl-spacer", "aria-hidden": "true" }),
       ]),
       h("div", { class: "dp-body" }, [
-        h("div", { class: "sl-tabs", role: "group", "aria-label": "Section" }, [tabButton("prayer", "Prayer"), tabButton("path", "30 days")]),
+        window.DhikrTabs.bar(view.tab),
         h("p", { class: "dp-note", role: "status", id: "sl-note", text: view.note }),
       ].concat(view.tab === "path" ? pathTab() : prayerTab())));
     host.scrollTop = top;
@@ -486,10 +477,9 @@
     stopCompass();
     window.clearInterval(timer);
     host.hidden = true;
-    document.documentElement.classList.remove("dp-open");
-    background(false);
+    if (!window.DhikrTabs.anyOpen()) { document.documentElement.classList.remove("dp-open"); background(false); }
     if (!options.fromHistory) {
-      if (window.history.state && window.history.state.dhikrSalah) window.history.back();
+      if (window.history.state && (window.history.state.dhikrSalah || window.history.state.dhikrCompanion)) window.history.back();
       else window.history.replaceState({}, "", "/");
     }
     var target = view.returnFocus;
@@ -514,6 +504,9 @@
   window.addEventListener("dhikr-practice:journey", function () { open("path"); });
 
   window.DhikrSalah = { open: open, close: close, isOpen: function () { return view.open; }, timesFor: timesFor, calendarFile: calendarFile, hijri: hijri };
+
+  window.DhikrTabs.register("prayer", "Prayer", window.DhikrSalah);
+  window.DhikrTabs.register("path", "30 days", window.DhikrSalah);
 
   if (ROUTES[window.location.pathname]) open(ROUTES[window.location.pathname], { fromHistory: true });
 })();
