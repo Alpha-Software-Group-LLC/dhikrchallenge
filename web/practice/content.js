@@ -15,6 +15,8 @@
  *   translation; the link opens the full narration and its translation.
  * - Audio is off for every item until a reviewer confirms that the clip
  *   matches the words on screen and that the recording's rights are clear.
+ * - `voice` is an AI voice reading the short English meaning only. Arabic is
+ *   never machine-voiced: it waits for a person's recording in `audio`.
  */
 window.DHIKR_PRACTICE_CONTENT = {
   version: "2026-12-03.1",
@@ -22,6 +24,7 @@ window.DHIKR_PRACTICE_CONTENT = {
   items: [
     {
       id: "subhanallah",
+      voice: "/audio/meaning/subhanallah.mp3",
       status: "default",
       title: "SubhanAllah",
       arabic: "سُبْحَانَ ٱللَّهِ",
@@ -39,6 +42,7 @@ window.DHIKR_PRACTICE_CONTENT = {
     },
     {
       id: "alhamdulillah",
+      voice: "/audio/meaning/alhamdulillah.mp3",
       status: "default",
       title: "Alhamdulillah",
       arabic: "ٱلْحَمْدُ لِلَّهِ",
@@ -59,6 +63,7 @@ window.DHIKR_PRACTICE_CONTENT = {
     },
     {
       id: "allahu_akbar",
+      voice: "/audio/meaning/allahu_akbar.mp3",
       status: "default",
       title: "Allahu Akbar",
       arabic: "ٱللَّهُ أَكْبَرُ",
@@ -76,6 +81,7 @@ window.DHIKR_PRACTICE_CONTENT = {
     },
     {
       id: "astaghfirullah",
+      voice: "/audio/meaning/astaghfirullah.mp3",
       status: "default",
       title: "Astaghfirullah",
       arabic: "أَسْتَغْفِرُ ٱللَّهَ",
@@ -96,6 +102,7 @@ window.DHIKR_PRACTICE_CONTENT = {
     },
     {
       id: "hawqala",
+      voice: "/audio/meaning/hawqala.mp3",
       status: "default",
       title: "La hawla wa la quwwata illa billah",
       arabic: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّهِ",

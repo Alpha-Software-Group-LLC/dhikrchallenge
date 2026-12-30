@@ -140,8 +140,13 @@ test("home, menu, tabs and Back all lead where they say, including signed in", a
     await page.getByText("so do prayer times").waitFor();
     await page.locator("#root [data-open-salah=prayer]").click();
     assert.equal(new URL(page.url()).pathname, "/prayer");
-    await page.locator("[data-tab=path]").click();
+    await page.locator("[data-tab=challenge]:visible").click();
+    await page.locator(".cp-path a").click();
     assert.equal(new URL(page.url()).pathname, "/path");
+    assert.equal(await page.locator(".dp-root:visible").count(), 1);
+    await page.keyboard.press("Escape");
+    await page.waitForURL("**/challenge");
+    await page.locator("#cp-begin").waitFor();
     await page.keyboard.press("Escape");
     await page.waitForURL(srv.origin + "/");
     assert.equal(await page.locator("#dhikr-salah").isHidden(), true);

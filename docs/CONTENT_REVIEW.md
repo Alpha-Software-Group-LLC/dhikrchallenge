@@ -105,6 +105,19 @@ To enable audio for an item, set `audio: { src, reviewed: true }` in
 `content.js`. Do that only after someone has listened to the clip, confirmed it
 matches the on-screen words, and confirmed the recording rights in writing.
 
+## Audio in use
+
+- **Quran, Arabic:** streamed from Quran Foundation (`verses.quran.com`): Mishari Rashid
+  al-Afasy, Mohamed Siddiq al-Minshawi or AbdulBaset AbdulSamad. Its developer terms ask
+  for credit to it and the reciter, and no rehosting. Nothing is stored by this app.
+- **Quran, English:** streamed from QuranEnc.com, its recording of the same Rowwad
+  translation shown on screen.
+- **Dhikr meanings, English:** `web/audio/meaning/*.mp3`, five short AI-voice clips made
+  with Kokoro and labelled "AI voice" in the app. They were checked by transcription, not
+  yet by a person. A reviewer should listen, above all to how "Allah" is said.
+- **Dhikr, Arabic:** none yet. The app never uses a machine voice for Arabic. It needs one
+  person to record the five phrases, and a reviewer to approve them.
+
 ## Sign-off
 
 | Reviewer | Qualification | Items approved | Date |

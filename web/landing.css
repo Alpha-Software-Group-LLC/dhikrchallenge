@@ -62,4 +62,9 @@ a.lp-outline{display:inline-flex;align-items:center;text-decoration:none}
 
 @media (prefers-reduced-motion:reduce){.lp *{transition:none!important;animation:none!important}}
 .lp-card{cursor:pointer}
-.lp-more{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem}
+
+.lp-tiles{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1.5rem}
+.lp-tiles a{display:flex;flex-direction:column;justify-content:center;gap:.1rem;min-height:68px;padding:.7rem 1rem;border:1px solid var(--border);border-radius:1rem;background:var(--surface);color:var(--text);text-decoration:none}
+.lp-tiles a:hover{border-color:var(--amber-mid)}
+.lp-tiles strong{font-weight:600}
+.lp-tiles span{color:var(--text2);font-size:.88rem}

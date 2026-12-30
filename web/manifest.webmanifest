@@ -1,9 +1,9 @@
 {
   "name": "The Dhikr Challenge",
   "short_name": "Dhikr",
-  "description": "Begin dhikr in one tap: Arabic first, meaning and source one tap away. Private, no account needed.",
+  "description": "A small dhikr challenge every few days, the Quran with audio, and prayer times. No account needed.",
   "id": "/",
-  "start_url": "/",
+  "start_url": "/challenge",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
