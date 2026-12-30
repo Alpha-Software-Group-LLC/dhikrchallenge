@@ -7,6 +7,14 @@
       "destination": "/"
     },
     {
+      "source": "/prayer",
+      "destination": "/"
+    },
+    {
+      "source": "/path",
+      "destination": "/"
+    },
+    {
       "source": "/practice",
       "destination": "/"
     }

@@ -813,6 +813,8 @@ return(
   </div>
   <div className="menu-links">
    <button className="menu-link" type="button" data-start-dhikr="" onClick={()=>setMenuOpen(false)}><span>Start Dhikr</span><small>Count privately on this device</small></button>
+   <button className="menu-link" type="button" data-open-salah="prayer" onClick={()=>setMenuOpen(false)}><span>Prayer times</span><small>Times, qibla and alerts</small></button>
+   <button className="menu-link" type="button" data-open-salah="path" onClick={()=>setMenuOpen(false)}><span>30-day path</span><small>One dhikr a day, at your pace</small></button>
    {[
     {k:"home",label:"Today",note:"Your daily practice"},
     {k:"circles",label:"Circles",note:"Practice with your people"},
@@ -883,11 +885,6 @@ setUser(session?.user||null);
 .finally(()=>setLoading(false));
 return()=>subscription?.unsubscribe();
 },[]);
-useEffect(()=>{
-const openJourney=()=>{if(!user&&!startupError)setPublicMode("signup");};
-window.addEventListener("dhikr-practice:journey",openJourney);
-return()=>window.removeEventListener("dhikr-practice:journey",openJourney);
-},[user,startupError]);
 const logout=async()=>{
 const client=await getSupabase();
 await client.auth.signOut();

@@ -34,6 +34,25 @@ under these rules:
 | La ilaha illallah (Tirmidhi 3383) | The app must not grade hadith. A reviewer should state the grading, or choose a different citation. |
 | Salawat, short form | Muslim 408 gives the virtue of sending blessings but not this exact short wording. A reviewer should decide how to present it (for example alongside the fuller Ibrahimi form). |
 
+## Prayer times, qibla and the 30-day path (`web/salah/`)
+
+No Arabic, hadith or ruling was added. The path repeats the five public adhkar above,
+six rounds, with a short note on attention each round. Please confirm:
+
+| Item | Reviewer question |
+|---|---|
+| The six notes in `FOCUS` (`salah.js`) | Are they acceptable as advice on attention, with nothing implied as a transmitted practice? |
+| "The fast begins at Fajr and ends at Maghrib" | Is the wording right as shown beside calculated times? |
+| Suggested calculation method per region, and both Asr choices | Are the names and defaults fair? People can change them to match their mosque. |
+| Hijri date (calculated Umm al-Qura, adjustable by up to 2 days) | Is "Your community's announcement decides the day" the right framing? |
+
+Checked by engineering on 2026-12-30 against api.aladhan.com for 14 cities and 3 dates:
+Fajr, sunrise, Maghrib and Isha within 1 minute in 11 cities on the two winter dates; London
+Maghrib 3 minutes later, Dubai sunrise 3 minutes earlier; Asr up to 5 minutes later. Asr compared
+separately with the sun's calculated position in 5 cities: within 2 minutes. In midsummer above
+about 48 degrees latitude, Fajr and Isha differ by 49 to 74 minutes because the two services use
+different high-latitude rules. That choice needs a reviewer before summer.
+
 ## Audio: not used, needs a decision
 
 The existing clips in `web/audio/` are **not used by Start Dhikr**. The existing

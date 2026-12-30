@@ -26,6 +26,11 @@
   ],
   "shortcuts": [
     {
+      "name": "Prayer times",
+      "short_name": "Prayer",
+      "url": "/prayer"
+    },
+    {
       "name": "Today’s practice",
       "short_name": "Today",
       "url": "/"

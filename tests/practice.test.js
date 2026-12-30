@@ -167,8 +167,8 @@ test("finishing shows the meaning card; reflection stays on device; no outbound 
       assert.ok(!/subhanallah["']?\s*:\s*3|count=3/.test(blob), `count leaked in ${r.url}`);
     }
     assert.ok(during.every((r) => r.url.startsWith(srv.origin)), "practice makes no third-party requests: " + during.map((r) => r.url).join(", "));
-    // Gentle next step goes to the optional account journey without losing anything.
-    await page.getByRole("button", { name: "Continue the 30-day journey" }).click();
+    // Gentle next step opens the on-device 30-day path without losing anything.
+    await page.getByRole("button", { name: "Continue the 30-day path" }).click();
     assert.equal(await page.locator("#dhikr-practice").isHidden(), true);
   });
 });
