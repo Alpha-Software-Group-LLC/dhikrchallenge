@@ -13,7 +13,7 @@
   var CACHE = "dhikr-quran-v1"; // the service worker reads and keeps the same cache
   var IDS = ["challenge", "quran", "sunnah", "zakat"];
   var TITLES = { challenge: "The challenge", quran: "Quran", sunnah: "Sunnah", zakat: "Zakat" };
-  var CONTENT = window.DHIKR_COMPANION, TABS = window.DhikrTabs, REVIEW = TABS.review;
+  var CONTENT = window.DHIKR_COMPANION, TABS = window.DhikrTabs, PLAYER = window.DhikrPlayer, REVIEW = TABS.review;
   var SUNNAHS = CONTENT.sunnahs.filter(function (s) { return REVIEW || s.status === "approved"; });
   var ZAKAT_VISIBLE = REVIEW || CONTENT.zakat.status === "approved";
 
@@ -22,13 +22,15 @@
   var index = null, host = null, watcher = null;
 
   function read() {
-    var s = { v: 1, last: null, translation: true, size: 34, kept: [], done: 0, begun: 0 };
+    var s = { v: 1, last: null, translation: true, size: 34, kept: [], done: 0, begun: 0, mode: "ar", reciter: "alafasy" };
     try {
       var saved = JSON.parse(window.localStorage.getItem(KEY));
       if (!saved || saved.v !== 1) return s;
       if (Array.isArray(saved.last) && saved.last[0] >= 1 && saved.last[0] <= 114 && saved.last[1] >= 1) s.last = [saved.last[0] | 0, saved.last[1] | 0];
       s.translation = saved.translation !== false;
       if (saved.size >= 24 && saved.size <= 60) s.size = saved.size;
+      if (["ar", "en", "both"].indexOf(saved.mode) >= 0) s.mode = saved.mode;
+      if (PLAYER.RECITERS[saved.reciter]) s.reciter = saved.reciter;
       if (saved.done >= 1) s.done = saved.done | 0;
       if (saved.begun >= 1) s.begun = saved.begun | 0;
       if (Array.isArray(saved.kept)) s.kept = saved.kept.filter(function (id) { return typeof id === "string"; });
@@ -123,20 +125,19 @@
         h("h2", { class: "sl-path-title", id: "cp-challenge-title", tabindex: "-1", text: c.ask }),
         c.arabic ? h("p", { class: "cp-challenge-ar", lang: "ar", dir: "rtl", text: c.arabic }) : null,
         c.meaning ? h("p", { class: "sl-copy", text: "“" + c.meaning + "”" }) : null,
-        h("div", { class: "sl-focus" }, [h("h3", { text: "Why this one" }), h("p", { text: c.why }), c.virtue ? h("p", { text: c.virtue.text }) : null,
-          c.source ? h("p", { class: "dp-fine" }, ["Read the full narration: ", link(c.source.url, c.source.label)]) : null]),
         done ? h("p", { class: "cp-done", role: "status", text: "Done. The next challenge opens on " + c.nextLabel + "." }) : null,
         h("div", { class: "dp-actions" }, done
           ? [button("Undo", "dp-link-btn", function () { state.done = 0; write(); render(); focus("#cp-did"); }, { id: "cp-undo" })]
           : [button("Begin", "dp-primary", function () { begin(c.amount); }, { id: "cp-begin" }), button("I did it", "dp-secondary", function () { state.done = c.number; write(); render(); focus("#cp-challenge-title"); }, { id: "cp-did" })]),
         !done && c.id !== "quran" && c.amount > small ? button("Start smaller, with " + small, "dp-link-btn", function () { begin(small); }, { id: "cp-small" }) : null,
-        h("p", { class: "dp-fine", text: "The amount is this challenge’s suggestion. " + (saves ? "What you do stays on this device." : "This browser isn’t saving, so this will be lost when you close the page.") }),
+        h("div", { class: "sl-focus" }, [h("h3", { text: "Why this one" }), h("p", { text: c.why }),
+          c.source ? h("details", { class: "cp-more" }, [h("summary", { text: "More and source" }), c.virtue ? h("p", { text: c.virtue.text }) : null, h("p", { class: "dp-fine" }, ["Read the full narration: ", link(c.source.url, c.source.label)]), h("p", { class: "dp-fine", text: "The amount is this challenge’s suggestion." })]) : null]),
       ]),
-      h("section", { class: "dp-card" }, [h("h2", { class: "dp-h2", text: "Do it with your group" }),
-        h("p", { class: "sl-copy", text: "Everyone gets the same challenge. Send it to your WhatsApp group, and add a poll there if you’d like people to answer." }),
-        h("div", { class: "dp-actions" }, [button("Share this challenge", "dp-primary", shareChallenge, { id: "cp-share" })]), h("p", { class: "dp-fine", text: "This shares the challenge only, never whether you did it." })]),
-      h("section", { class: "dp-card" }, [h("h2", { class: "dp-h2", text: "Know when the next one opens" }), h("p", { class: "sl-copy", text: "A new challenge opens every three days. If you miss one, just join the next." }),
-        h("div", { class: "dp-actions" }, [button("Add reminders to my calendar", "dp-secondary", remind, { id: "cp-remind" })])]),
+      h("section", { class: "dp-card cp-together" }, [h("h2", { class: "dp-h2", text: "Do it together" }),
+        h("p", { class: "sl-copy", text: "Everyone gets the same challenge, and a new one opens every three days." }),
+        h("div", { class: "dp-actions" }, [button("Share with your group", "dp-primary", shareChallenge, { id: "cp-share" }), button("Remind me", "dp-secondary", remind, { id: "cp-remind" })]),
+        h("p", { class: "dp-fine", text: saves ? "Sharing sends the challenge only. What you do stays on this device." : "This browser isn’t saving, so your place will be lost when you close the page." })]),
+      h("p", { class: "cp-path" }, ["Want something every day? ", h("a", { href: "/path", "data-open-salah": "path", onclick: function () { close({ fromHistory: true }); } }, ["Try the 30-day path"])]),
     ];
   }
   // Fills the homepage card before React loads; landing.jsx draws the same card after.
@@ -205,13 +206,14 @@
 
   function credit() {
     return h("p", { class: "dp-fine cp-credit" }, ["Arabic: Tanzil Quran Text (Uthmani, Version 1.1), copyright Tanzil Project, shown unchanged. ", link("https://tanzil.net", "tanzil.net"),
-      ". English: Rowwad Translation Center, " + index.translationVersion + ", shown unchanged from ", link("https://quranenc.com/en/browse/english_rwwad", "QuranEnc.com"), ". A translation explains the meaning; it is not the Quran itself."]);
+      ". English: Rowwad Translation Center, " + index.translationVersion + ", shown unchanged from ", link("https://quranenc.com/en/browse/english_rwwad", "QuranEnc.com"), ". A translation explains the meaning; it is not the Quran itself. Recitation: ", link("https://quran.foundation", "Quran Foundation"), ", by the reciter you choose. English audio: QuranEnc.com. Audio streams from them when you press play."]);
   }
 
   /* ---------- Quran: reading ---------- */
 
   function show(surah, ayah) {
     var id = ++view.loadId;
+    PLAYER.stop();
     view.surah = null; view.note = "Opening…";
     renderMessage("Opening…");
     Promise.all([loadIndex(), getJson(pad(surah))]).then(function (got) {
@@ -251,8 +253,9 @@
     var verses = data.ar.map(function (text, i) {
       if (i === 0 && n !== 1 && n !== 9) { var words = text.split(" "); opening = words.slice(0, 4).join(" "); text = words.slice(4).join(" "); }
       return h("li", { class: "cp-ayah", "data-ayah": String(i + 1), tabindex: "-1", "aria-label": "Verse " + (i + 1) }, [
+        h("button", { type: "button", class: "cp-play-verse", "aria-label": n + ":" + (i + 1) + ", listen from here", onclick: function () { listenFrom(i + 1); } }, [h("span", { "aria-hidden": "true", text: "▶ " }), n + ":" + (i + 1)]),
         h("p", { class: "cp-arabic", lang: "ar", dir: "rtl", style: "font-size:" + state.size + "px" }, [text + " ", h("span", { class: "cp-end", "aria-hidden": "true", text: "\u06DD" + arabicDigits(i + 1) })]),
-        state.translation ? h("p", { class: "cp-translation" }, [h("span", { class: "cp-ref", text: n + ":" + (i + 1) + " " }), data.en[i][0]]) : null,
+        state.translation ? h("p", { class: "cp-translation" }, [data.en[i][0]]) : null,
         state.translation && data.en[i][1] ? h("details", { class: "cp-notes" }, [h("summary", { text: "Translator’s notes" }), h("p", { text: data.en[i][1] })]) : null,
       ]);
     });
@@ -264,7 +267,7 @@
       h("div", { class: "cp-tools" }, [
         button("All surahs", "dp-link-btn", backToList, { id: "cp-all" }),
         h("div", { class: "cp-tool-set" }, [
-          button("A−", "dp-icon-btn", resize(-4), { "aria-label": "Smaller Arabic" }), button("A+", "dp-icon-btn", resize(4), { "aria-label": "Larger Arabic" }),
+          button("A−", "dp-icon-btn", resize(-4), { "aria-label": "A−, smaller Arabic" }), button("A+", "dp-icon-btn", resize(4), { "aria-label": "A+, larger Arabic" }),
           button("English", "dp-icon-btn cp-english", function () {
             var at = state.last[1]; state.translation = !state.translation; write(); render();
             var el = host.querySelector("[data-ayah='" + at + "']"); if (at > 1 && el) el.scrollIntoView({ block: "start" });
@@ -281,8 +284,52 @@
       ]),
       saves ? null : h("p", { class: "dp-storage dp-storage-warn", text: "This browser isn’t saving, so your place will be lost when you close the page." }),
       credit(),
+      playerBar(),
     ];
   }
+
+  /* ---------- Quran: listening ---------- */
+
+  function listenFrom(ayah) {
+    var n = view.surah.n;
+    PLAYER.set(state);
+    PLAYER.play({ surah: n, ayah: ayah, count: view.surah.data.ar.length, name: index.suras[n - 1][1] });
+  }
+  function pressPlay() { if (PLAYER.current()) PLAYER.toggle(); else listenFrom(state.last && state.last[0] === view.surah.n ? state.last[1] : 1); }
+  function playerBar() {
+    var choose = function (key, value) { state[key] = value; write(); PLAYER.set(state); };
+    var panel = h("div", { class: "cp-voice", id: "cp-voice", hidden: true }, [
+      h("div", { class: "dp-segment", role: "group", "aria-label": "Listen in" }, [["ar", "Arabic"], ["en", "English"], ["both", "Both"]].map(function (p) {
+        return button(p[1], "", function (e) { choose("mode", p[0]); e.currentTarget.parentNode.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b === e.currentTarget)); }); hear(); }, { "aria-pressed": String(state.mode === p[0]), "data-mode": p[0] });
+      })),
+      h("label", { class: "sl-choice" }, [h("span", { text: "Reciter" }), h("select", { id: "cp-reciter", onchange: function (e) { choose("reciter", e.target.value); hear(); } }, Object.keys(PLAYER.RECITERS).map(function (id) { return h("option", { value: id, selected: state.reciter === id, text: PLAYER.RECITERS[id][0] }); }))]),
+    ]);
+    return h("div", { class: "cp-player", role: "group", "aria-label": "Audio" }, [panel, h("div", { class: "cp-player-row" }, [
+      h("button", { type: "button", class: "cp-play", id: "cp-play", "aria-label": "Listen", onclick: pressPlay }, [h("span", { "aria-hidden": "true", text: "▶" })]),
+      h("p", { class: "cp-now", id: "cp-now", role: "status" }),
+      button("‹", "dp-icon-btn", function () { PLAYER.move(-1); }, { "aria-label": "Previous verse", id: "cp-prev" }), button("›", "dp-icon-btn", function () { PLAYER.move(1); }, { "aria-label": "Next verse", id: "cp-skip" }),
+      button("Voice", "dp-icon-btn", function (e) { panel.hidden = !panel.hidden; e.currentTarget.setAttribute("aria-expanded", String(!panel.hidden)); }, { "aria-expanded": "false", "aria-controls": "cp-voice", id: "cp-voice-btn" }),
+    ])]);
+  }
+  // Updates the bar and the lit verse in place, so listening never disturbs reading.
+  function hear(now) {
+    if (!host || !view.surah || view.tab !== "quran") return;
+    var on = PLAYER.current(), playing = Boolean(on && on.playing), play = host.querySelector("#cp-play"), was = host.querySelector(".cp-playing");
+    if (!play) return;
+    play.setAttribute("aria-label", playing ? "Pause" : "Listen"); play.firstChild.textContent = playing ? "❚❚" : "▶";
+    host.querySelector("#cp-prev").disabled = host.querySelector("#cp-skip").hidden = !on;
+    var voice = state.mode === "en" ? "English" : PLAYER.RECITERS[state.reciter][0] + (state.mode === "both" ? " and English" : "");
+    host.querySelector("#cp-now").textContent = now && now.error ? now.error : on ? "Verse " + on.ayah + " of " + on.count : voice;
+    var next = on && host.querySelector("[data-ayah='" + on.ayah + "']");
+    if (was === next) return;
+    var box = was && was.getBoundingClientRect(), following = !was || (box.bottom > 0 && box.top < window.innerHeight);
+    if (was) was.classList.remove("cp-playing");
+    if (!next) return;
+    next.classList.add("cp-playing");
+    var top = next.getBoundingClientRect().top;
+    if (following && (was || top < 60 || top > window.innerHeight * 0.6)) next.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+  PLAYER.on(hear);
 
   /* ---------- Sunnah ---------- */
 
@@ -377,6 +424,7 @@
     if (view.tab === "quran") shell(view.surah ? index.suras[view.surah.n - 1][1] : "Quran", view.surah ? surahScreen() : listScreen());
     else shell(TITLES[view.tab], view.tab === "challenge" ? challengeScreen() : view.tab === "sunnah" ? sunnahScreen() : zakatScreen());
     host.scrollTop = top;
+    hear();
   }
 
   function background(inert) {
@@ -388,7 +436,7 @@
     options = options || {};
     if (!view.open) { view.returnFocus = document.activeElement; state = read(); }
     if (tab !== view.tab) view.sunnah = 0;
-    view.open = true; view.tab = IDS.indexOf(tab) >= 0 ? tab : "quran"; view.surah = null; view.note = "";
+    view.open = true; view.tab = IDS.indexOf(tab) >= 0 ? tab : "quran"; view.surah = null; view.note = ""; PLAYER.stop();
     if (!host) { host = h("main", { id: "dhikr-companion", class: "dp-root sl-root cp-root", "aria-labelledby": "cp-title" }); document.body.appendChild(host); }
     host.hidden = false;
     document.documentElement.classList.add("dp-open");
@@ -406,6 +454,7 @@
   function close(options) {
     options = options || {};
     if (!view.open) return;
+    PLAYER.stop();
     view.open = false; view.surah = null; view.loadId++; view.zakat = { basis: "" };
     host.hidden = true;
     var other = TABS.anyOpen() || (window.DhikrPractice && window.DhikrPractice.isOpen());
@@ -430,7 +479,7 @@
   TABS.register("sunnah", "Sunnah", owner, SUNNAHS.length > 0);
   TABS.register("zakat", "Zakat", owner, ZAKAT_VISIBLE);
   window.DhikrCompanion = Object.assign({ zakatDue: zakatDue, challenge: challenge, reminderFile: reminderFile }, owner);
-  window.addEventListener("dhikr-practice:challenge", function () { open("challenge"); });
+  window.addEventListener("dhikr-practice:challenge", function (event) { if (event.detail && event.detail.done) { state = read(); state.done = challenge().number; write(); } open("challenge"); });
   fillHome();
   if (route()) open(route(), { fromHistory: true });
 })();

@@ -17,6 +17,8 @@ const PHONE = { contextOptions: { viewport: { width: 375, height: 740 }, timezon
 const AXE = fs.readFileSync(path.join(__dirname, ".vendor/axe.min.js"), "utf8");
 const axe = (page) => page.evaluate(async (src) => { if (!window.axe) (0, eval)(src); return (await window.axe.run("#dhikr-companion")).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target).join(" ")}`); }, AXE);
 const wide = (page) => page.evaluate(() => { const r = document.querySelector("#dhikr-companion"); return r.scrollWidth - r.clientWidth; });
+// A tenth of a second of silence, so no test depends on the audio hosts.
+const SILENCE = (() => { const b = Buffer.alloc(44 + 1600); b.write("RIFF", 0); b.writeUInt32LE(1636, 4); b.write("WAVEfmt ", 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(8000, 24); b.writeUInt32LE(16000, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write("data", 36); b.writeUInt32LE(1600, 40); return b; })();
 const surah = (n) => JSON.parse(fs.readFileSync(path.join(__dirname, `../web/quran/v1/${String(n).padStart(3, "0")}.json`), "utf8"));
 
 test("the Quran text is exactly the published text", () => {
@@ -40,10 +42,8 @@ test("a new visitor sees the challenge, does it, and is told when the next one o
     assert.equal(await wide(page), 0);
     await page.locator("#cp-begin").click();
     await page.locator("#dp-goal-line").getByText("Your goal: 10").waitFor();
-    await page.locator(".dp-counter").click();
-    await page.getByRole("button", { name: "Finish" }).click();
-    await page.getByRole("button", { name: "Back to the challenge" }).click();
-    await page.locator("#cp-did").click();
+    for (let i = 0; i < 10; i++) { await page.locator(".dp-counter").click(); await page.clock.setFixedTime(new Date(Date.parse("2026-12-30T18:00:01Z") + i * 1000)); }
+    await page.getByRole("button", { name: "Done" }).click(); // reaching the amount is one tap from finished
     await page.getByText("Done. The next challenge opens on Saturday.").waitFor();
     await page.reload();
     await page.getByText("Done. The next challenge opens on Saturday.").waitFor();
@@ -120,6 +120,50 @@ test("the Quran reader finds a surah, and remembers the place", async () => {
   });
 });
 
+test("listening plays verse after verse, in Arabic, English or both, and lights the verse", async () => {
+  await withPage(PHONE, async ({ page, errors }) => {
+    await page.addInitScript(() => {
+      window.played = [];
+      HTMLMediaElement.prototype.play = function () { window.played.push(this.src); window.el = this; this.dispatchEvent(new Event("play")); return Promise.resolve(); };
+      HTMLMediaElement.prototype.pause = function () { this.dispatchEvent(new Event("pause")); };
+    });
+    await page.route(/verses\.quran\.com|quranenc\.com/, (r) => r.fulfill({ contentType: "audio/wav", headers: { "access-control-allow-origin": "*" }, body: SILENCE }));
+    const next = () => page.evaluate(() => window.el.dispatchEvent(new Event("ended")));
+    const played = () => page.evaluate(() => window.played.map((u) => u.replace("https://", "")));
+    await page.goto(srv.origin + "/quran#112:1");
+    await page.locator("#cp-play").click();
+    await next();
+    assert.deepEqual(await played(), ["verses.quran.com/Alafasy/mp3/001001.mp3", "verses.quran.com/Alafasy/mp3/112001.mp3"], "the Bismillah comes first");
+    await next();
+    await page.locator("[data-ayah='2'].cp-playing").waitFor();
+    assert.match(await page.locator("#cp-now").innerText(), /^Verse 2 of 4$/);
+    await page.locator("#cp-voice-btn").click();
+    await page.locator("[data-mode=both]").click();
+    await next();
+    assert.deepEqual((await played()).slice(-2), ["verses.quran.com/Alafasy/mp3/112002.mp3", "d.quranenc.com/data/audio/english_rwwad/112002.mp3"]);
+    assert.deepEqual(await axe(page), []);
+    await page.locator("#cp-play").click();
+    await page.getByRole("button", { name: "Listen", exact: true }).waitFor();
+    await page.locator("[data-ayah='4'] .cp-play-verse").click();
+    await next(); await next();
+    assert.equal(await page.locator(".cp-playing").count(), 0, "it stops at the end of the surah");
+    assert.equal(await wide(page), 0);
+    assert.deepEqual(errors, []);
+  });
+});
+
+test("the menu is the same on every screen", async () => {
+  await withPage(PHONE, async ({ page }) => {
+    await page.goto(srv.origin + "/challenge");
+    for (const [name, route] of [["Quran", "/quran"], ["Prayer", "/prayer"], ["Count", "/practice"], ["Challenge", "/challenge"]]) {
+      await page.locator(".sl-tab:visible", { hasText: name }).click();
+      assert.equal(new URL(page.url()).pathname, route);
+      assert.equal(await page.locator(".sl-tab[aria-current]:visible").innerText(), name);
+      assert.equal(await page.locator(".dp-root:visible").count(), 1);
+    }
+  });
+});
+
 test("the whole Quran can be kept and read with no connection", async () => {
   await withPage({ ...PHONE, serviceWorkers: "allow" }, async ({ page }) => {
     await page.goto(srv.origin + "/quran");
@@ -139,7 +183,7 @@ test("Sunnah and zakat stay hidden until reviewed, and open for a reviewer", asy
   await withPage(PHONE, async ({ page }) => {
     await page.goto(srv.origin + "/sunnah");
     await page.getByText("Being reviewed").waitFor();
-    assert.deepEqual(await page.locator(".sl-tab").allInnerTexts(), ["Challenge", "Prayer", "30 days", "Quran"]);
+    assert.deepEqual(await page.locator(".sl-tab").allInnerTexts(), ["Challenge", "Quran", "Prayer", "Count"]);
     await page.goto(srv.origin + "/zakat");
     await page.getByText("Being reviewed").waitFor();
     assert.equal(await page.locator("[data-zakat]").count(), 0);

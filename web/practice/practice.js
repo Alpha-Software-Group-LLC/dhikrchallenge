@@ -146,9 +146,9 @@
     state.counts[state.current] = count() + 1;
     writeState(); // record locally before any UI, audio or other work
     view.confirmReset = false;
-    updateCounter();
     var g = goal();
     var n = count();
+    if (view.challenge && n === g) { render(); focus("[data-focus=counter]"); } else updateCounter();
     announce(g && n === g ? n + ". Your goal of " + g + " is reached." : String(n));
   }
 
@@ -197,10 +197,14 @@
 
   function listen() {
     var it = item();
+    if (it.audio && it.audio.reviewed && it.audio.src) sound(it.audio.src);
+  }
+
+  function sound(src) {
     view.note = "";
-    if (!it.audio || !it.audio.reviewed || !it.audio.src) return;
     try {
-      var audio = new Audio(it.audio.src);
+      if (view.sound) view.sound.pause(); // never two voices at once
+      var audio = view.sound = new Audio(src);
       audio.preload = "none";
       var fail = function () { view.note = "Audio couldn’t play. Your count is safe and you can keep going."; renderNote(); };
       audio.addEventListener("error", fail);
@@ -348,7 +352,9 @@
         : h("div", { class: "dp-actions" }, [
             h("button", { type: "button", class: "dp-secondary", onclick: undo, disabled: n === 0, "aria-label": "Undo last count", "data-focus": "undo", text: "Undo" }),
             h("button", { type: "button", class: "dp-secondary", onclick: function () { reset(false); }, disabled: n === 0, "aria-label": "Reset count", "data-focus": "reset", text: "Reset" }),
-            h("button", { type: "button", class: "dp-primary", onclick: finish, "data-focus": "finish", text: "Finish" }),
+            view.challenge && reached
+              ? h("button", { type: "button", class: "dp-primary", onclick: function () { close({ fromHistory: true }); window.dispatchEvent(new CustomEvent("dhikr-practice:challenge", { detail: { done: true } })); }, "data-focus": "finish", text: "Done" })
+              : h("button", { type: "button", class: "dp-primary", onclick: finish, "data-focus": "finish", text: "Finish" }),
           ]),
       h("label", { class: "dp-goal-select" }, [
         h("span", { text: "Your goal " }),
@@ -377,7 +383,7 @@
     var it = item();
     var hasAudio = Boolean(it.audio && it.audio.reviewed && it.audio.src);
     return [
-      header("Start Dhikr"),
+      header("Count"),
       settingsPanel(),
       h("div", { class: "dp-body" }, [
         storageNotice(),
@@ -388,12 +394,14 @@
           arabicBlock(it, true),
           h("div", { class: "dp-card-actions" }, [
             h("button", { type: "button", class: "dp-link-btn", "aria-expanded": String(view.details), "aria-controls": "dp-details", onclick: function () { view.details = !view.details; render(); focus("[data-focus=details]"); }, "data-focus": "details", text: view.details ? "Hide context & source" : "Context & source" }),
+            it.voice ? h("button", { type: "button", class: "dp-link-btn", onclick: function () { sound(it.voice); }, "data-focus": "voice", text: "Hear the meaning (AI voice)" }) : null,
             hasAudio ? h("button", { type: "button", class: "dp-link-btn", onclick: listen, text: "Listen" }) : null,
           ]),
           view.details ? detailsPanel(it) : null,
         ]),
         h("p", { class: "dp-note", role: "status", id: "dp-note", text: view.note }),
         counterBlock(),
+        window.DhikrTabs ? window.DhikrTabs.bar("practice") : null,
       ]),
     ];
   }
@@ -547,6 +555,7 @@
     options = options || {};
     if (!view.open) return;
     view.open = false;
+    if (view.sound) { view.sound.pause(); view.sound = null; }
     if (host) host.hidden = true;
     document.documentElement.classList.remove("dp-open");
     setBackgroundInert(false);

@@ -1,4 +1,4 @@
-const CACHE = "dhikr-shell-v15";
+const CACHE = "dhikr-shell-v16";
 // Kept across releases: people may have saved the whole Quran to read offline.
 const QURAN = "dhikr-quran-v1";
 const SHELL = [
@@ -12,6 +12,7 @@ const SHELL = [
   "/salah/salah.js",
   "/companion/companion.css",
   "/companion/tabs.js",
+  "/companion/player.js",
   "/companion/content.js",
   "/companion/companion.js",
   "/vendor/adhan-4.4.6.umd.min.js",
@@ -78,7 +79,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  const isStatic = /\.(?:css|js|jsx|png|svg|webmanifest|mp3)$/.test(url.pathname);
+  // Audio goes straight to the network: phones ask for it in ranges, which a cached copy can't answer.
+  const isStatic = /\.(?:css|js|jsx|png|svg|webmanifest)$/.test(url.pathname);
   if (!isStatic) return;
   event.respondWith(
     caches.match(request).then((cached) => cached || fetch(request).then((response) => {

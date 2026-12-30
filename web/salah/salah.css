@@ -2,9 +2,6 @@
 .sl-root button.dp-link-btn{white-space:nowrap}
 .sl-spacer{width:44px;flex:none}
 .sl-root #sl-title:focus,.sl-root #sl-next:focus,.sl-root #sl-path-title:focus{outline:none}
-.sl-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;padding:.25rem;border:1px solid var(--dp-line);border-radius:999px}
-.sl-tab{min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--dp-text2);font-weight:600}
-.sl-tab[aria-pressed="true"]{background:var(--dp-gold-soft);color:var(--dp-text);box-shadow:inset 0 0 0 1px var(--dp-gold)}
 .sl-where{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem .5rem;color:var(--dp-text2)}
 .sl-where strong{color:var(--dp-text)}
 .sl-label{margin:0;color:var(--dp-muted);font-size:.9rem}

@@ -508,5 +508,7 @@
   window.DhikrTabs.register("prayer", "Prayer", window.DhikrSalah);
   window.DhikrTabs.register("path", "30 days", window.DhikrSalah);
 
-  if (ROUTES[window.location.pathname]) open(ROUTES[window.location.pathname], { fromHistory: true });
+  // Wait for the other screens' scripts, so the menu is whole when a link opens here.
+  function first() { if (ROUTES[window.location.pathname]) open(ROUTES[window.location.pathname], { fromHistory: true }); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", first); else first();
 })();

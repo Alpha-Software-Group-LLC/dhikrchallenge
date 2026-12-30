@@ -11,7 +11,7 @@ test("dist differs from the production artifact only in the intended files", () 
   const report = JSON.parse(execFileSync("node", [path.join(ROOT, "scripts/compare-artifact.js"), DIST]).toString());
   assert.deepEqual(report.removed, []);
   const quran = ["index", ...Array.from({ length: 114 }, (_, i) => String(i + 1).padStart(3, "0"))].map((n) => `quran/v1/${n}.json`);
-  assert.deepEqual(report.added, ["companion/companion.css", "companion/companion.js", "companion/content.js", "companion/tabs.js", "landing.css", "practice/content.js", "practice/practice.css", "practice/practice.js", ...quran.sort(), "salah/cities.js", "salah/salah.css", "salah/salah.js", "vendor/adhan-4.4.6.umd.min.js", "vendor/adhan-LICENSE.txt"]);
+  assert.deepEqual(report.added, [...["alhamdulillah", "allahu_akbar", "astaghfirullah", "hawqala", "subhanallah"].map((n) => `audio/meaning/${n}.mp3`), "companion/companion.css", "companion/companion.js", "companion/content.js", "companion/player.js", "companion/tabs.js", "landing.css", "practice/content.js", "practice/practice.css", "practice/practice.js", ...quran.sort(), "salah/cities.js", "salah/salah.css", "salah/salah.js", "vendor/adhan-4.4.6.umd.min.js", "vendor/adhan-LICENSE.txt"]);
   assert.deepEqual(report.changed, ["bootstrap.js", "index.html", "manifest.webmanifest", "offline.html", "service-worker.js", "src/app.jsx", "src/auth.jsx", "src/components.jsx", "src/landing.jsx", "src/platforms.jsx", "styles.css"]);
 
 });

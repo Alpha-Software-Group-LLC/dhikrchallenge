@@ -52,13 +52,14 @@
               <div>
                 <p class="lp-eyebrow">A new challenge every few days</p>
                 <h1 class="lp-title" id="lp-title">Small challenges that bring you back to dhikr.</h1>
-                <p class="lp-lede">Every few days there’s one small challenge, with a short reminder of why it matters. Do it on your own or with your group. No account needed.</p>
-                <div class="lp-actions">
-                  <a class="lp-primary" href="/challenge" data-open-companion="challenge">See the challenge</a>
-                  <a class="lp-outline" href="/practice" data-start-dhikr>Start Dhikr</a>
-                </div>
-                <p class="lp-reassure lp-more"><a class="lp-textlink" href="/prayer" data-open-salah="prayer">Prayer times</a><a class="lp-textlink" href="/quran" data-open-companion="quran">Quran</a><a class="lp-textlink" href="/path" data-open-salah="path">30-day path</a></p>
-                <p class="lp-reassure">What you do stays on this device.</p>
+                <p class="lp-lede">One small challenge every few days, on your own or with your group. No account needed.</p>
+                <div class="lp-actions"><a class="lp-primary" href="/challenge" data-open-companion="challenge">See the challenge</a></div>
+                <nav class="lp-tiles" aria-label="Also here">
+                  <a href="/quran" data-open-companion="quran"><strong>Quran</strong><span>Read and listen</span></a>
+                  <a href="/prayer" data-open-salah="prayer"><strong>Prayer times</strong><span>With qibla and alerts</span></a>
+                  <a href="/practice" data-start-dhikr=""><strong>Start Dhikr</strong><span>A simple counter</span></a>
+                  <a href="/path" data-open-salah="path"><strong>30-day path</strong><span>One dhikr a day</span></a>
+                </nav>
                 <p class="lp-status" role="status"></p>
               </div>
               <div class="lp-card" data-open-companion="challenge" aria-hidden="true">
@@ -83,6 +84,7 @@
     <script src="/companion/tabs.js"></script>
     <script src="/salah/salah.js"></script>
     <script src="/companion/content.js"></script>
+    <script src="/companion/player.js"></script>
     <script src="/companion/companion.js"></script>
     <script src="/bootstrap.js"></script>
   </body>
