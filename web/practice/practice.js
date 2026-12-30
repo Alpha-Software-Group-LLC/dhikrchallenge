@@ -82,6 +82,7 @@
   function count(id) { var n = state.counts[id || state.current]; return typeof n === "number" && n >= 0 ? Math.floor(n) : 0; }
   function goal(id) {
     var key = id || state.current;
+    if (view.challenge && view.challenge.id === key) return view.challenge.goal;
     if (Object.prototype.hasOwnProperty.call(state.goals, key)) return state.goals[key];
     var it = ITEMS.filter(function (x) { return x.id === key; })[0];
     return it && it.transmittedCount ? it.transmittedCount.count : null;
@@ -182,6 +183,7 @@
   }
 
   function setGoal(value) {
+    if (view.challenge) view.challenge = null;
     state.goals[state.current] = value;
     writeState();
     updateCounter();
@@ -351,7 +353,7 @@
       h("label", { class: "dp-goal-select" }, [
         h("span", { text: "Your goal " }),
         (function () {
-          var select = h("select", { onchange: function (event) { setGoal(event.target.value === "none" ? null : Number(event.target.value)); } }, GOAL_CHOICES.map(function (value) {
+          var select = h("select", { onchange: function (event) { setGoal(event.target.value === "none" ? null : Number(event.target.value)); } }, (GOAL_CHOICES.indexOf(g) < 0 ? GOAL_CHOICES.concat(g) : GOAL_CHOICES).map(function (value) {
             var opt = h("option", { value: value === null ? "none" : String(value), text: value === null ? "No goal" : String(value) });
             if (value === g) opt.selected = true;
             return opt;
@@ -442,9 +444,11 @@
           h("div", { class: "dp-actions" }, [
             h("button", { type: "button", class: "dp-secondary", onclick: function () { state.counts[state.current] = 0; writeState(); view.screen = "count"; render(); focus("[data-focus=counter]"); }, text: "Begin again" }),
             h("button", { type: "button", class: "dp-secondary", onclick: function () { view.screen = "count"; render(); focus("[data-focus=counter]"); }, text: "Back to counter" }),
-            h("button", { type: "button", class: "dp-primary", onclick: function () { close({ fromHistory: true }); window.dispatchEvent(new CustomEvent("dhikr-practice:journey")); }, text: "Continue the 30-day path" }),
+            view.challenge
+              ? h("button", { type: "button", class: "dp-primary", onclick: function () { close({ fromHistory: true }); window.dispatchEvent(new CustomEvent("dhikr-practice:challenge")); }, text: "Back to the challenge" })
+              : h("button", { type: "button", class: "dp-primary", onclick: function () { close({ fromHistory: true }); window.dispatchEvent(new CustomEvent("dhikr-practice:journey")); }, text: "Continue the 30-day path" }),
           ]),
-          h("p", { class: "dp-fine", text: "The 30-day path is optional and needs no account. Your place is saved on this device." }),
+          view.challenge ? null : h("p", { class: "dp-fine", text: "The 30-day path is optional and needs no account. Your place is saved on this device." }),
         ]),
       ]),
     ];
@@ -514,6 +518,9 @@
   function open(id, options) {
     options = options || {};
     if (id && ITEMS.some(function (it) { return it.id === id; })) { state.current = id; writeState(); }
+    // A challenge brings its own amount for this visit only; the saved goal is untouched.
+    view.challenge = options.goal ? { id: state.current, goal: options.goal } : null;
+    if (options.fresh) { state.counts[state.current] = 0; writeState(); }
     view.screen = "count";
     view.details = false;
     view.settings = false;

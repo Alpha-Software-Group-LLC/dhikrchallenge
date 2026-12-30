@@ -1,6 +1,7 @@
 // Public homepage. The header and hero mirror the static pre-render in
 // index.html (same classes in landing.css), so nothing jumps when React loads.
 function LandingPage({ onAuthChange, accountsUnavailable }) {
+  const challenge = window.DhikrCompanion.challenge();
   return (
     <div className="lp">
       <div className="lp-wrap">
@@ -15,24 +16,23 @@ function LandingPage({ onAuthChange, accountsUnavailable }) {
         <main>
           <section className="lp-hero" aria-labelledby="lp-title">
             <div>
-              <p className="lp-eyebrow">Remembrance, one tap away</p>
-              <h1 className="lp-title" id="lp-title">A quiet return to remembrance.</h1>
-              <p className="lp-lede">Begin dhikr straight away. Arabic first, with its meaning and source one tap away. No account, no streaks, nothing uploaded.</p>
+              <p className="lp-eyebrow">A new challenge every few days</p>
+              <h1 className="lp-title" id="lp-title">Small challenges that bring you back to dhikr.</h1>
+              <p className="lp-lede">Every few days there’s one small challenge, with a short reminder of why it matters. Do it on your own or with your group. No account needed.</p>
               <div className="lp-actions">
-                <a className="lp-primary" href="/practice" data-start-dhikr="">Start Dhikr</a>
-                <a className="lp-outline" href="/prayer" data-open-salah="prayer">Prayer times</a>
+                <a className="lp-primary" href="/challenge" data-open-companion="challenge">See the challenge</a>
+                <a className="lp-outline" href="/practice" data-start-dhikr="">Start Dhikr</a>
               </div>
-              <p className="lp-reassure"><a className="lp-textlink" href="/path" data-open-salah="path">Begin the 30-day path</a></p>
-              <p className="lp-reassure">Your count stays on this device.</p>
-              {accountsUnavailable && <p className="lp-note" role="status">Accounts and Circles can’t be reached right now. Start Dhikr works fully on this device, and so do prayer times and the 30-day path.</p>}
+              <p className="lp-reassure lp-more"><a className="lp-textlink" href="/prayer" data-open-salah="prayer">Prayer times</a><a className="lp-textlink" href="/quran" data-open-companion="quran">Quran</a><a className="lp-textlink" href="/path" data-open-salah="path">30-day path</a></p>
+              <p className="lp-reassure">What you do stays on this device.</p>
+              {accountsUnavailable && <p className="lp-note" role="status">Accounts and Circles can’t be reached right now. Start Dhikr works fully on this device, and so do prayer times, the Quran and the 30-day path.</p>}
             </div>
-            <div className="lp-card" aria-hidden="true">
-              <p className="lp-card-label">Today’s first dhikr</p>
-              <p className="lp-card-ar" lang="ar" dir="rtl">سُبْحَانَ ٱللَّهِ</p>
-              <p className="lp-card-tr">SubhanAllah</p>
-              <p className="lp-card-mean">Glory be to Allah</p>
-              <div className="lp-card-ring"><div><strong>0</strong><span>of 33</span></div></div>
-              <p className="lp-card-src">33 after each prayer · Sahih Muslim 597</p>
+            <div className="lp-card" data-open-companion="challenge" aria-hidden="true">
+              <p className="lp-card-label">This challenge</p>
+              {challenge.arabic && <p className="lp-card-ar" lang="ar" dir="rtl">{challenge.arabic}</p>}
+              <p className="lp-card-tr">{challenge.ask}</p>
+              {challenge.meaning && <p className="lp-card-mean">{challenge.meaning}</p>}
+              <p className="lp-card-src">New challenge on {challenge.nextLabel}</p>
             </div>
           </section>
 
@@ -49,7 +49,7 @@ function LandingPage({ onAuthChange, accountsUnavailable }) {
           <section className="lp-section lp-account" aria-labelledby="lp-account">
             <div>
               <h2 className="lp-h2" id="lp-account">Return with other people</h2>
-              <p className="lp-sub">Start Dhikr, prayer times and the 30-day path never need an account. A free one adds:</p>
+              <p className="lp-sub">The challenge, Start Dhikr, prayer times, the Quran and the 30-day path never need an account. A free one adds:</p>
             </div>
             <div>
               <ul className="lp-list">

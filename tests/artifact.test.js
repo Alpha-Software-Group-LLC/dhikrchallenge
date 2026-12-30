@@ -10,7 +10,8 @@ const { startServer, ROOT, DIST } = require("./helpers");
 test("dist differs from the production artifact only in the intended files", () => {
   const report = JSON.parse(execFileSync("node", [path.join(ROOT, "scripts/compare-artifact.js"), DIST]).toString());
   assert.deepEqual(report.removed, []);
-  assert.deepEqual(report.added, ["landing.css", "practice/content.js", "practice/practice.css", "practice/practice.js", "salah/cities.js", "salah/salah.css", "salah/salah.js", "vendor/adhan-4.4.6.umd.min.js", "vendor/adhan-LICENSE.txt"]);
+  const quran = ["index", ...Array.from({ length: 114 }, (_, i) => String(i + 1).padStart(3, "0"))].map((n) => `quran/v1/${n}.json`);
+  assert.deepEqual(report.added, ["companion/companion.css", "companion/companion.js", "companion/content.js", "companion/tabs.js", "landing.css", "practice/content.js", "practice/practice.css", "practice/practice.js", ...quran.sort(), "salah/cities.js", "salah/salah.css", "salah/salah.js", "vendor/adhan-4.4.6.umd.min.js", "vendor/adhan-LICENSE.txt"]);
   assert.deepEqual(report.changed, ["bootstrap.js", "index.html", "manifest.webmanifest", "offline.html", "service-worker.js", "src/app.jsx", "src/auth.jsx", "src/components.jsx", "src/landing.jsx", "src/platforms.jsx", "styles.css"]);
 
 });
@@ -24,7 +25,7 @@ test("release.json records the revision and a hash for every shipped file", () =
 test("the entry point serves Start Dhikr markup and its scripts", async () => {
   const { server, origin } = await startServer();
   try {
-    for (const route of ["/", "/practice", "/platforms", "/prayer", "/path"]) {
+    for (const route of ["/", "/challenge", "/practice", "/platforms", "/prayer", "/path", "/quran", "/sunnah", "/zakat"]) {
       const html = await (await fetch(origin + route)).text();
       assert.match(html, /data-start-dhikr/, route);
       assert.match(html, /src="\/practice\/practice\.js"/, route);

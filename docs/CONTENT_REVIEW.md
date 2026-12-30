@@ -34,6 +34,39 @@ under these rules:
 | La ilaha illallah (Tirmidhi 3383) | The app must not grade hadith. A reviewer should state the grading, or choose a different citation. |
 | Salawat, short form | Muslim 408 gives the virtue of sending blessings but not this exact short wording. A reviewer should decide how to present it (for example alongside the fuller Ibrahimi form). |
 
+## The challenge, Quran, Sunnah and zakat (`web/companion/`)
+
+**The challenge** (`/challenge`, public). One every three days, ten in a round. It reuses the five
+public adhkar and their reminders above. Amounts are shown as the app's suggestion, never as
+transmitted. Please confirm the amounts (10, 10, 30, 10, 33, 33, 33, 100, and 5 or 10 verses of
+Quran) and that "the amount is this challenge's suggestion" is clear enough.
+
+**Quran** (`/quran`, public). Arabic is Tanzil Uthmani 1.1 and English is Rowwad Translation Center
+from QuranEnc.com, both byte-for-byte unchanged as their licences require. Tests pin the SHA-256 of
+both. On 2026-12-30 the letters of all 6,236 verses matched Quran.com's Uthmani text; vowel marks
+were not compared because the two editions encode them differently. Please confirm the choice of
+translation, and the display on a phone.
+
+**Sunnah** (`/sunnah?review=1`) and **zakat** (`/zakat?review=1`) are hidden from the public until
+signed off. Engineering read each cited narration in English and wrote a short paraphrase.
+
+| Item | Citation | Approve, change or remove | Reviewer | Date |
+|---|---|---|---|---|
+| Keep one small deed going | Bukhari 6464 | | | |
+| Give salam first | Bukhari 12 | | | |
+| Cheerful face | Muslim 2626 | | | |
+| Speak good, or stay quiet | Bukhari 6018 | | | |
+| Say Allah's name before you eat | Bukhari 5376 | | | |
+| Drink in three breaths | Bukhari 5631 | | | |
+| Begin with the right | Bukhari 168 | | | |
+| Clean your teeth before prayer | Bukhari 887 | | | |
+| Go to bed with wudu | Bukhari 247 | | | |
+| Visit someone who is ill | Bukhari 1240 | | | |
+| Eat suhoor | Bukhari 1923 | | | |
+| Break the fast without delay | Bukhari 1957 | | | |
+| Zakat: 85 g gold, 595 g silver, 2.5% | Bukhari 1405, 1454; Quran 9:60 | | | |
+| Zakat: which assets and debts count, and the notes on differences | | | | |
+
 ## Prayer times, qibla and the 30-day path (`web/salah/`)
 
 No Arabic, hadith or ruling was added. The path repeats the five public adhkar above,

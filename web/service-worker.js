@@ -1,4 +1,6 @@
-const CACHE = "dhikr-shell-v14";
+const CACHE = "dhikr-shell-v15";
+// Kept across releases: people may have saved the whole Quran to read offline.
+const QURAN = "dhikr-quran-v1";
 const SHELL = [
   "/",
   "/offline.html",
@@ -8,6 +10,10 @@ const SHELL = [
   "/salah/salah.css",
   "/salah/cities.js",
   "/salah/salah.js",
+  "/companion/companion.css",
+  "/companion/tabs.js",
+  "/companion/content.js",
+  "/companion/companion.js",
   "/vendor/adhan-4.4.6.umd.min.js",
   "/styles.css",
   "/landing.css",
@@ -34,7 +40,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE && key !== QURAN).map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
@@ -58,6 +64,17 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(async () => (await caches.match("/")) || caches.match("/offline.html"))
     );
+    return;
+  }
+
+  if (url.pathname.startsWith("/quran/v1/")) {
+    event.respondWith(caches.open(QURAN).then(async (cache) => {
+      const kept = await cache.match(request);
+      if (kept) return kept;
+      const response = await fetch(request);
+      if (response.ok) event.waitUntil(cache.put(request, response.clone()));
+      return response;
+    }));
     return;
   }
 
