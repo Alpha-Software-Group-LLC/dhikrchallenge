@@ -47,7 +47,7 @@ six rounds, with a short note on attention each round. Please confirm:
 | Hijri date (calculated Umm al-Qura, adjustable by up to 2 days) | Is "Your community's announcement decides the day" the right framing? |
 
 Checked by engineering on 2026-12-30 against api.aladhan.com for 14 cities and 3 dates:
-Fajr, sunrise, Maghrib and Isha within 1 minute in 11 cities on the two winter dates; London
+Fajr, sunrise, Maghrib and Isha within 1 minute in 12 cities on the two winter dates; London
 Maghrib 3 minutes later, Dubai sunrise 3 minutes earlier; Asr up to 5 minutes later. Asr compared
 separately with the sun's calculated position in 5 cities: within 2 minutes. In midsummer above
 about 48 degrees latitude, Fajr and Isha differ by 49 to 74 minutes because the two services use
