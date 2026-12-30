@@ -442,9 +442,9 @@
           h("div", { class: "dp-actions" }, [
             h("button", { type: "button", class: "dp-secondary", onclick: function () { state.counts[state.current] = 0; writeState(); view.screen = "count"; render(); focus("[data-focus=counter]"); }, text: "Begin again" }),
             h("button", { type: "button", class: "dp-secondary", onclick: function () { view.screen = "count"; render(); focus("[data-focus=counter]"); }, text: "Back to counter" }),
-            h("button", { type: "button", class: "dp-primary", onclick: function () { close(); window.dispatchEvent(new CustomEvent("dhikr-practice:journey")); }, text: "Continue the 30-day journey" }),
+            h("button", { type: "button", class: "dp-primary", onclick: function () { close({ fromHistory: true }); window.dispatchEvent(new CustomEvent("dhikr-practice:journey")); }, text: "Continue the 30-day path" }),
           ]),
-          h("p", { class: "dp-fine", text: "The 30-day journey is optional. It uses an account so your place follows you across devices; this practice never requires one." }),
+          h("p", { class: "dp-fine", text: "The 30-day path is optional and needs no account. Your place is saved on this device." }),
         ]),
       ]),
     ];
@@ -591,7 +591,7 @@
     close: close,
     isOpen: function () { return view.open; },
     storageAvailable: function () { return persisted; },
-    items: function () { return ITEMS.map(function (it) { return { id: it.id, title: it.title }; }); },
+    items: function () { return ITEMS.map(function (it) { return { id: it.id, title: it.title, arabic: it.arabic, meaning: it.meaning, isDefault: it.status === "default" }; }); },
   };
 
   if (window.location.pathname === "/practice") {

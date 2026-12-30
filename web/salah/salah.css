@@ -1,0 +1,45 @@
+/* Prayer times, qibla and the 30-day path. Builds on practice.css tokens. */
+.sl-root button.dp-link-btn{white-space:nowrap}
+.sl-spacer{width:44px;flex:none}
+.sl-root #sl-title:focus,.sl-root #sl-next:focus,.sl-root #sl-path-title:focus{outline:none}
+.sl-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;padding:.25rem;border:1px solid var(--dp-line);border-radius:999px}
+.sl-tab{min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--dp-text2);font-weight:600}
+.sl-tab[aria-pressed="true"]{background:var(--dp-gold-soft);color:var(--dp-text);box-shadow:inset 0 0 0 1px var(--dp-gold)}
+.sl-where{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem .5rem;color:var(--dp-text2)}
+.sl-where strong{color:var(--dp-text)}
+.sl-label{margin:0;color:var(--dp-muted);font-size:.9rem}
+.sl-next{text-align:center;padding-block:1.5rem}
+.sl-next p{margin:0}
+.sl-next-name{font-family:var(--dp-serif);font-size:clamp(2.75rem,12vw,3.75rem);line-height:1.1}
+.sl-next-time{font-size:1.35rem;font-variant-numeric:tabular-nums}
+.sl-until{margin-top:.25rem!important;color:var(--dp-gold);font-variant-numeric:tabular-nums}
+.sl-ramadan{margin:0;padding:.85rem 1.1rem;border-radius:1rem;background:var(--dp-gold-soft);color:var(--dp-text2);font-size:.95rem}
+.sl-ramadan strong{color:var(--dp-text)}
+.sl-root[data-theme="contrast"] .sl-ramadan{border:1px solid var(--dp-line)}
+.sl-day-nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.sl-day-nav h2{margin:0;font-size:1rem;font-weight:600;text-align:center}
+.sl-day .dp-actions{margin-top:1rem}
+.sl-root .dp-note:empty{margin-top:-.75rem}
+.sl-times{margin:.75rem 0;padding:0;list-style:none}
+.sl-times li{display:flex;justify-content:space-between;gap:1rem;padding:.7rem .75rem;border-radius:.75rem;font-size:1.1rem}
+.sl-time{font-variant-numeric:tabular-nums}
+.sl-times .sl-sunrise{color:var(--dp-muted);font-size:.95rem}
+.sl-times .sl-is-next{background:var(--dp-gold-soft);box-shadow:inset 0 0 0 1px var(--dp-gold);font-weight:600}
+.sl-choice{display:flex;flex-direction:column;gap:.35rem;margin-top:1rem;font-size:.9rem;color:var(--dp-text2)}
+.sl-choice select{width:100%;min-height:48px;padding:.5rem .75rem;border:1px solid var(--dp-line);border-radius:.75rem;background:var(--dp-bg);color:var(--dp-text);font:inherit;font-size:1rem}
+.sl-copy{margin:0 0 .85rem;color:var(--dp-text2)}
+.sl-place .dp-actions{margin-top:1rem}
+.sl-qibla{text-align:center}
+.sl-compass{position:relative;width:11rem;height:11rem;margin:.5rem auto 1rem}
+.sl-dial{position:absolute;inset:0;border:2px solid var(--dp-line);border-radius:50%}
+.sl-north{position:absolute;top:.4rem;left:50%;transform:translateX(-50%);color:var(--dp-muted);font-size:.85rem;font-weight:600}
+.sl-mark{position:absolute;inset:0}
+.sl-mark::before{content:"";position:absolute;top:-.45rem;left:50%;width:.9rem;height:.9rem;margin-left:-.45rem;border-radius:50%;background:var(--dp-gold)}
+.sl-mark::after{content:"";position:absolute;top:.4rem;bottom:50%;left:50%;width:2px;margin-left:-1px;background:var(--dp-gold)}
+.sl-path-card{text-align:center;padding-block:1.5rem}
+.sl-path-title{margin:.15rem 0 .25rem;font-family:var(--dp-serif);font-weight:500;font-size:1.75rem;line-height:1.2}
+.sl-path-ar{font-size:2.6rem}
+.sl-focus{margin:1.25rem 0;padding-top:1.25rem;border-top:1px solid var(--dp-line)}
+.sl-focus h3{margin:0 0 .25rem;font-size:1.05rem;font-weight:600}
+.sl-focus p{margin:0;color:var(--dp-text2)}
+.sl-center{text-align:center}

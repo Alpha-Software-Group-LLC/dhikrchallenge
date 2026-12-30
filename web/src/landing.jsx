@@ -20,10 +20,11 @@ function LandingPage({ onAuthChange, accountsUnavailable }) {
               <p className="lp-lede">Begin dhikr straight away. Arabic first, with its meaning and source one tap away. No account, no streaks, nothing uploaded.</p>
               <div className="lp-actions">
                 <a className="lp-primary" href="/practice" data-start-dhikr="">Start Dhikr</a>
-                {!accountsUnavailable && <button className="lp-textlink" type="button" onClick={() => onAuthChange("signin")}>Continue your journey</button>}
+                <a className="lp-outline" href="/prayer" data-open-salah="prayer">Prayer times</a>
               </div>
+              <p className="lp-reassure"><a className="lp-textlink" href="/path" data-open-salah="path">Begin the 30-day path</a></p>
               <p className="lp-reassure">Your count stays on this device.</p>
-              {accountsUnavailable && <p className="lp-note" role="status">Accounts, the 30-day journey and Circles can’t be reached right now. Start Dhikr works fully on this device.</p>}
+              {accountsUnavailable && <p className="lp-note" role="status">Accounts and Circles can’t be reached right now. Start Dhikr works fully on this device, and so do prayer times and the 30-day path.</p>}
             </div>
             <div className="lp-card" aria-hidden="true">
               <p className="lp-card-label">Today’s first dhikr</p>
@@ -47,12 +48,12 @@ function LandingPage({ onAuthChange, accountsUnavailable }) {
 
           <section className="lp-section lp-account" aria-labelledby="lp-account">
             <div>
-              <h2 className="lp-h2" id="lp-account">Want a longer path?</h2>
-              <p className="lp-sub">An optional free account adds a 30-day journey. Start Dhikr never needs one.</p>
+              <h2 className="lp-h2" id="lp-account">Return with other people</h2>
+              <p className="lp-sub">Start Dhikr, prayer times and the 30-day path never need an account. A free one adds:</p>
             </div>
             <div>
               <ul className="lp-list">
-                <li><strong>A daily journey</strong> that keeps your place across devices.</li>
+                <li><strong>A daily practice</strong> that follows you across devices.</li>
                 <li><strong>Private reflections</strong>, kept to your account.</li>
                 <li><strong>Invite-only Circles</strong> for family and friends. Members see only whether someone took part that day, never counts.</li>
               </ul>

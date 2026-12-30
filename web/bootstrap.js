@@ -18,7 +18,7 @@
     let refreshing=false;
     navigator.serviceWorker.addEventListener("controllerchange",()=>{
       // First install: nothing stale to replace. During practice: never interrupt.
-      if(refreshing||!hadController||(window.DhikrPractice&&window.DhikrPractice.isOpen()))return;
+      if(refreshing||!hadController||(window.DhikrPractice&&window.DhikrPractice.isOpen())||(window.DhikrSalah&&window.DhikrSalah.isOpen()))return;
       refreshing=true;
       window.location.reload();
     });
@@ -48,7 +48,7 @@
   }catch(error){
     // Keep the pre-rendered Start Dhikr entry usable; only explain what is missing.
     const note=status();
-    if(note)note.textContent="Accounts, the journey and Circles couldn’t load right now. Start Dhikr works on this device.";
+    if(note)note.textContent="Accounts and Circles couldn’t load right now. Start Dhikr works on this device.";
     else{
       const root=document.getElementById("root");
       root.textContent="The Dhikr Challenge could not start. Please refresh and try again.";

@@ -1,10 +1,14 @@
-const CACHE = "dhikr-shell-v13";
+const CACHE = "dhikr-shell-v14";
 const SHELL = [
   "/",
   "/offline.html",
   "/practice/practice.css",
   "/practice/content.js",
   "/practice/practice.js",
+  "/salah/salah.css",
+  "/salah/cities.js",
+  "/salah/salah.js",
+  "/vendor/adhan-4.4.6.umd.min.js",
   "/styles.css",
   "/landing.css",
   "/bootstrap.js",
